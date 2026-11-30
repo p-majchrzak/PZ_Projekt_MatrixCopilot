@@ -2,9 +2,17 @@
 
 #include <exception>
 #include <iostream>
+#include <stdexcept>
 #include <utility>
 
 namespace {
+
+void require(bool condition, const char* message)
+{
+    if (!condition) {
+        throw std::runtime_error(message);
+    }
+}
 
 template <typename Test>
 void run_test(const char* name, bool expected, Test&& test, int& failures)
@@ -35,6 +43,8 @@ int main()
     int failures = 0;
     int initial_data[] = {7};
     int larger_data[] = {1, 2, 3, 4};
+    int distinct_data[] = {1, 2, 3, 4, 5, 6, 7, 8, 9};
+    int random_data[] = {-1, -1, -1, -1, -1, -1, -1, -1, -1};
 
     run_test("default constructor creates an empty matrix", true, [] {
         matrix created;
@@ -69,6 +79,118 @@ int main()
     run_test("alokuj accepts the existing matrix size", true, [&] {
         matrix created(2, larger_data);
         created.alokuj(2);
+    }, failures);
+
+    run_test("wstaw writes and pokaz returns the selected element", true, [&] {
+        matrix created(3, distinct_data);
+        matrix& returned = created.wstaw(1, 2, 42);
+        require(&returned == &created, "wstaw should return this matrix");
+        require(created.pokaz(1, 2) == 42, "wstaw did not update the requested element");
+        require(created.pokaz(2, 1) == 8, "wstaw changed a different element");
+    }, failures);
+
+    run_test("wstaw rejects negative row indices", false, [&] {
+        matrix created(3, distinct_data);
+        created.wstaw(-1, 0, 42);
+    }, failures);
+
+    run_test("wstaw rejects negative column indices", false, [&] {
+        matrix created(3, distinct_data);
+        created.wstaw(0, -1, 42);
+    }, failures);
+
+    run_test("wstaw rejects row indices past the matrix size", false, [&] {
+        matrix created(3, distinct_data);
+        created.wstaw(3, 0, 42);
+    }, failures);
+
+    run_test("wstaw rejects column indices past the matrix size", false, [&] {
+        matrix created(3, distinct_data);
+        created.wstaw(0, 3, 42);
+    }, failures);
+
+    run_test("pokaz rejects negative column indices", false, [&] {
+        matrix created(3, distinct_data);
+        (void)created.pokaz(0, -1);
+    }, failures);
+
+    run_test("pokaz rejects negative row indices", false, [&] {
+        matrix created(3, distinct_data);
+        (void)created.pokaz(-1, 0);
+    }, failures);
+
+    run_test("pokaz rejects row indices past the matrix size", false, [&] {
+        matrix created(3, distinct_data);
+        (void)created.pokaz(3, 0);
+    }, failures);
+
+    run_test("pokaz rejects column indices past the matrix size", false, [&] {
+        matrix created(3, distinct_data);
+        (void)created.pokaz(0, 3);
+    }, failures);
+
+    run_test("dowroc transposes a matrix with distinct values", true, [&] {
+        matrix created(3, distinct_data);
+        matrix& returned = created.dowroc();
+        require(&returned == &created, "dowroc should return this matrix");
+        const int expected[] = {1, 4, 7, 2, 5, 8, 3, 6, 9};
+        for (int row = 0; row < 3; ++row) {
+            for (int column = 0; column < 3; ++column) {
+                require(created.pokaz(row, column) == expected[row * 3 + column],
+                        "dowroc produced an incorrect transposed element");
+            }
+        }
+    }, failures);
+
+    run_test("losuj fills every element with a digit from 0 to 9", true, [&] {
+        matrix created(3, distinct_data);
+        matrix& returned = created.losuj();
+        require(&returned == &created, "losuj should return this matrix");
+        for (int row = 0; row < 3; ++row) {
+            for (int column = 0; column < 3; ++column) {
+                const int value = created.pokaz(row, column);
+                require(value >= 0 && value <= 9, "losuj produced a value outside 0..9");
+            }
+        }
+    }, failures);
+
+    run_test("losuj(x) changes exactly x elements to digits from 0 to 9", true, [&] {
+        matrix created(3, random_data);
+        matrix& returned = created.losuj(4);
+        require(&returned == &created, "losuj(x) should return this matrix");
+        int changed = 0;
+        for (int row = 0; row < 3; ++row) {
+            for (int column = 0; column < 3; ++column) {
+                const int value = created.pokaz(row, column);
+                if (value != -1) {
+                    require(value >= 0 && value <= 9,
+                            "losuj(x) produced a value outside 0..9");
+                    ++changed;
+                }
+            }
+        }
+        require(changed == 4, "losuj(x) changed a different number of elements");
+    }, failures);
+
+    run_test("losuj(0) does not change any elements", true, [&] {
+        matrix created(3, random_data);
+        created.losuj(0);
+        for (int row = 0; row < 3; ++row) {
+            for (int column = 0; column < 3; ++column) {
+                require(created.pokaz(row, column) == -1,
+                        "losuj(0) changed an element");
+            }
+        }
+    }, failures);
+
+    run_test("losuj(x) rejects a negative count", false, [&] {
+        matrix created(3, random_data);
+        created.losuj(-1);
+    }, failures);
+
+    run_test("losuj(x) rejects a count larger than the number of elements", false, [&] {
+        matrix created(3, random_data);
+        created.losuj(10);
     }, failures);
 
     if (failures != 0) {
