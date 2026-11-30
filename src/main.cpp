@@ -450,6 +450,196 @@ int main()
                        "wiersz(2) produced an incorrect matrix");
     }, failures);
 
+    // Tests for przekatna, pod_przekatna, nad_przekatna, and szachownica.
+    int diagonal_1_values[] = {7};
+    int diagonal_2_values[] = {7, 8};
+    int diagonal_4_values[] = {7, 8, 9, 10};
+    int diagonal_5_values[] = {7, 8, 9, 10, 11};
+    const int diagonal_1_expected[] = {7};
+    const int diagonal_2_expected[] = {7, 0, 0, 8};
+    const int diagonal_4_expected[] = {
+        7, 0, 0, 0,
+        0, 8, 0, 0,
+        0, 0, 9, 0,
+        0, 0, 0, 10
+    };
+    const int diagonal_5_expected[] = {
+        7, 0, 0, 0, 0,
+        0, 8, 0, 0, 0,
+        0, 0, 9, 0, 0,
+        0, 0, 0, 10, 0,
+        0, 0, 0, 0, 11
+    };
+
+    run_test("przekatna creates the expected 1x1 matrix", true, [&] {
+        matrix created(1);
+        created.przekatna(diagonal_1_values);
+        require_matrix(created, diagonal_1_expected, 1,
+                       "przekatna produced an incorrect 1x1 matrix");
+    }, failures);
+
+    run_test("przekatna creates the expected 2x2 matrix", true, [&] {
+        matrix created(2);
+        created.przekatna(diagonal_2_values);
+        require_matrix(created, diagonal_2_expected, 2,
+                       "przekatna produced an incorrect 2x2 matrix");
+    }, failures);
+
+    run_test("przekatna creates the expected 4x4 matrix", true, [&] {
+        matrix created(4);
+        created.przekatna(diagonal_4_values);
+        require_matrix(created, diagonal_4_expected, 4,
+                       "przekatna produced an incorrect 4x4 matrix");
+    }, failures);
+
+    run_test("przekatna creates the expected 5x5 matrix", true, [&] {
+        matrix created(5);
+        created.przekatna(diagonal_5_values);
+        require_matrix(created, diagonal_5_expected, 5,
+                       "przekatna produced an incorrect 5x5 matrix");
+    }, failures);
+
+    int lower_2_values[] = {1};
+    int lower_4_values[] = {1, 2, 3, 4, 5, 6};
+    int lower_5_values[] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+    const int lower_1_expected[] = {0};
+    const int lower_2_expected[] = {0, 0, 1, 0};
+    const int lower_4_expected[] = {
+        0, 0, 0, 0,
+        1, 0, 0, 0,
+        2, 3, 0, 0,
+        4, 5, 6, 0
+    };
+    const int lower_5_expected[] = {
+        0, 0, 0, 0, 0,
+        1, 0, 0, 0, 0,
+        2, 3, 0, 0, 0,
+        4, 5, 6, 0, 0,
+        7, 8, 9, 10, 0
+    };
+
+    run_test("pod_przekatna creates the expected 1x1 matrix", true, [&] {
+        matrix created(1);
+        created.pod_przekatna(nullptr);
+        require_matrix(created, lower_1_expected, 1,
+                       "pod_przekatna produced an incorrect 1x1 matrix");
+    }, failures);
+
+    run_test("pod_przekatna creates the expected 2x2 matrix", true, [&] {
+        matrix created(2);
+        created.pod_przekatna(lower_2_values);
+        require_matrix(created, lower_2_expected, 2,
+                       "pod_przekatna produced an incorrect 2x2 matrix");
+    }, failures);
+
+    run_test("pod_przekatna creates the expected 4x4 matrix", true, [&] {
+        matrix created(4);
+        created.pod_przekatna(lower_4_values);
+        require_matrix(created, lower_4_expected, 4,
+                       "pod_przekatna produced an incorrect 4x4 matrix");
+    }, failures);
+
+    run_test("pod_przekatna creates the expected 5x5 matrix", true, [&] {
+        matrix created(5);
+        created.pod_przekatna(lower_5_values);
+        require_matrix(created, lower_5_expected, 5,
+                       "pod_przekatna produced an incorrect 5x5 matrix");
+    }, failures);
+
+    int upper_2_values[] = {1};
+    int upper_4_values[] = {1, 2, 3, 4, 5, 6};
+    int upper_5_values[] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+    const int upper_1_expected[] = {0};
+    const int upper_2_expected[] = {0, 1, 0, 0};
+    const int upper_4_expected[] = {
+        0, 1, 2, 3,
+        0, 0, 4, 5,
+        0, 0, 0, 6,
+        0, 0, 0, 0
+    };
+    const int upper_5_expected[] = {
+        0, 1, 2, 3, 4,
+        0, 0, 5, 6, 7,
+        0, 0, 0, 8, 9,
+        0, 0, 0, 0, 10,
+        0, 0, 0, 0, 0
+    };
+
+    run_test("nad_przekatna creates the expected 1x1 matrix", true, [&] {
+        matrix created(1);
+        created.nad_przekatna(nullptr);
+        require_matrix(created, upper_1_expected, 1,
+                       "nad_przekatna produced an incorrect 1x1 matrix");
+    }, failures);
+
+    run_test("nad_przekatna creates the expected 2x2 matrix", true, [&] {
+        matrix created(2);
+        created.nad_przekatna(upper_2_values);
+        require_matrix(created, upper_2_expected, 2,
+                       "nad_przekatna produced an incorrect 2x2 matrix");
+    }, failures);
+
+    run_test("nad_przekatna creates the expected 4x4 matrix", true, [&] {
+        matrix created(4);
+        created.nad_przekatna(upper_4_values);
+        require_matrix(created, upper_4_expected, 4,
+                       "nad_przekatna produced an incorrect 4x4 matrix");
+    }, failures);
+
+    run_test("nad_przekatna creates the expected 5x5 matrix", true, [&] {
+        matrix created(5);
+        created.nad_przekatna(upper_5_values);
+        require_matrix(created, upper_5_expected, 5,
+                       "nad_przekatna produced an incorrect 5x5 matrix");
+    }, failures);
+
+    const int checkerboard_1_expected[] = {0};
+    const int checkerboard_2_expected[] = {
+        0, 1,
+        1, 0
+    };
+    const int checkerboard_4_expected[] = {
+        0, 1, 0, 1,
+        1, 0, 1, 0,
+        0, 1, 0, 1,
+        1, 0, 1, 0
+    };
+    const int checkerboard_5_expected[] = {
+        0, 1, 0, 1, 0,
+        1, 0, 1, 0, 1,
+        0, 1, 0, 1, 0,
+        1, 0, 1, 0, 1,
+        0, 1, 0, 1, 0
+    };
+
+    run_test("szachownica creates the expected 1x1 matrix", true, [&] {
+        matrix created(1);
+        created.szachownica();
+        require_matrix(created, checkerboard_1_expected, 1,
+                       "szachownica produced an incorrect 1x1 matrix");
+    }, failures);
+
+    run_test("szachownica creates the expected 2x2 matrix", true, [&] {
+        matrix created(2);
+        created.szachownica();
+        require_matrix(created, checkerboard_2_expected, 2,
+                       "szachownica produced an incorrect 2x2 matrix");
+    }, failures);
+
+    run_test("szachownica creates the expected 4x4 matrix", true, [&] {
+        matrix created(4);
+        created.szachownica();
+        require_matrix(created, checkerboard_4_expected, 4,
+                       "szachownica produced an incorrect 4x4 matrix");
+    }, failures);
+
+    run_test("szachownica creates the expected 5x5 matrix", true, [&] {
+        matrix created(5);
+        created.szachownica();
+        require_matrix(created, checkerboard_5_expected, 5,
+                       "szachownica produced an incorrect 5x5 matrix");
+    }, failures);
+
     if (failures != 0) {
         std::cout << failures << " test(s) failed.\n";
         return 1;
