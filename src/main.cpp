@@ -2,6 +2,7 @@
 
 #include <exception>
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
 #include <utility>
 
@@ -11,6 +12,34 @@ void require(bool condition, const char* message)
 {
     if (!condition) {
         throw std::runtime_error(message);
+    }
+}
+
+int read_element(matrix& value, int row, int column)
+{
+    std::ostringstream output;
+    std::streambuf* previous = std::cout.rdbuf(output.rdbuf());
+    try {
+        value.pokaz(row, column);
+    } catch (...) {
+        std::cout.rdbuf(previous);
+        throw;
+    }
+    std::cout.rdbuf(previous);
+
+    int element = 0;
+    output >> element;
+    require(static_cast<bool>(output), "pokaz did not print a matrix element");
+    return element;
+}
+
+void require_matrix(matrix& actual, const int* expected, int size, const char* message)
+{
+    for (int row = 0; row < size; ++row) {
+        for (int column = 0; column < size; ++column) {
+            require(read_element(actual, row, column) == expected[row * size + column],
+                    message);
+        }
     }
 }
 
@@ -191,6 +220,109 @@ int main()
     run_test("losuj(x) rejects a count larger than the number of elements", false, [&] {
         matrix created(3, random_data);
         created.losuj(10);
+    }, failures);
+
+    int diagonal_values[] = {10, 20, 30};
+    const int main_diagonal[] = {10, 0, 0, 0, 20, 0, 0, 0, 30};
+    const int upper_diagonal[] = {0, 10, 0, 0, 0, 20, 0, 0, 0};
+    const int lower_diagonal[] = {0, 0, 0, 10, 0, 0, 0, 20, 0};
+    const int upper_edge_diagonal[] = {0, 0, 10, 0, 0, 0, 0, 0, 0};
+    const int lower_edge_diagonal[] = {0, 0, 0, 0, 0, 0, 10, 0, 0};
+    const int empty_matrix[] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+
+    run_test("diagonalna writes table values on the main diagonal and zeros elsewhere",
+             true, [&] {
+        matrix created(3, distinct_data);
+        created.diagonalna(diagonal_values);
+        require_matrix(created, main_diagonal, 3,
+                       "diagonalna produced an incorrect matrix");
+    }, failures);
+
+    run_test("diagonalna_k(0) matches the main diagonal", true, [&] {
+        matrix created(3, distinct_data);
+        created.diagonalna_k(0, diagonal_values);
+        require_matrix(created, main_diagonal, 3,
+                       "diagonalna_k(0) produced an incorrect matrix");
+    }, failures);
+
+    run_test("diagonalna_k(1) places values one diagonal above the main diagonal",
+             true, [&] {
+        matrix created(3, distinct_data);
+        created.diagonalna_k(1, diagonal_values);
+        require_matrix(created, upper_diagonal, 3,
+                       "diagonalna_k(1) produced an incorrect matrix");
+    }, failures);
+
+    run_test("diagonalna_k(-1) places values one diagonal below the main diagonal",
+             true, [&] {
+        matrix created(3, distinct_data);
+        created.diagonalna_k(-1, diagonal_values);
+        require_matrix(created, lower_diagonal, 3,
+                       "diagonalna_k(-1) produced an incorrect matrix");
+    }, failures);
+
+    run_test("diagonalna_k(2) places values on the upper edge diagonal", true, [&] {
+        matrix created(3, distinct_data);
+        created.diagonalna_k(2, diagonal_values);
+        require_matrix(created, upper_edge_diagonal, 3,
+                       "diagonalna_k(2) produced an incorrect matrix");
+    }, failures);
+
+    run_test("diagonalna_k(-2) places values on the lower edge diagonal", true, [&] {
+        matrix created(3, distinct_data);
+        created.diagonalna_k(-2, diagonal_values);
+        require_matrix(created, lower_edge_diagonal, 3,
+                       "diagonalna_k(-2) produced an incorrect matrix");
+    }, failures);
+
+    run_test("diagonalna_k ignores a positive shift beyond the matrix range",
+             true, [&] {
+        matrix created(3, distinct_data);
+        created.diagonalna_k(3, diagonal_values);
+        require_matrix(created, empty_matrix, 3,
+                       "diagonalna_k(3) should leave the matrix zeroed");
+    }, failures);
+
+    run_test("diagonalna_k ignores a negative shift beyond the matrix range",
+             true, [&] {
+        matrix created(3, distinct_data);
+        created.diagonalna_k(-3, diagonal_values);
+        require_matrix(created, empty_matrix, 3,
+                       "diagonalna_k(-3) should leave the matrix zeroed");
+    }, failures);
+
+    int edge_values[] = {10, 20, 30};
+    const int first_column[] = {10, 2, 3, 20, 5, 6, 30, 8, 9};
+    const int last_column[] = {1, 2, 10, 4, 5, 20, 7, 8, 30};
+    const int first_row[] = {10, 20, 30, 4, 5, 6, 7, 8, 9};
+    const int last_row[] = {1, 2, 3, 4, 5, 6, 10, 20, 30};
+
+    run_test("kolumna writes values into the first column only", true, [&] {
+        matrix created(3, distinct_data);
+        created.kolumna(0, edge_values);
+        require_matrix(created, first_column, 3,
+                       "kolumna(0) produced an incorrect matrix");
+    }, failures);
+
+    run_test("kolumna writes values into the last column only", true, [&] {
+        matrix created(3, distinct_data);
+        created.kolumna(2, edge_values);
+        require_matrix(created, last_column, 3,
+                       "kolumna(2) produced an incorrect matrix");
+    }, failures);
+
+    run_test("wiersz writes values into the first row only", true, [&] {
+        matrix created(3, distinct_data);
+        created.wiersz(0, edge_values);
+        require_matrix(created, first_row, 3,
+                       "wiersz(0) produced an incorrect matrix");
+    }, failures);
+
+    run_test("wiersz writes values into the last row only", true, [&] {
+        matrix created(3, distinct_data);
+        created.wiersz(2, edge_values);
+        require_matrix(created, last_row, 3,
+                       "wiersz(2) produced an incorrect matrix");
     }, failures);
 
     if (failures != 0) {
