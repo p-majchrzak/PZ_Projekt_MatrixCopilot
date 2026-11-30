@@ -61,16 +61,19 @@ std::mt19937& random_engine()
 
 } // namespace
 
+/** @brief Implements the default 0-by-0 matrix constructor. */
 matrix::matrix()
     : size_(0), data_(nullptr)
 {
 }
 
+/** @brief Constructs an n-by-n matrix and allocates row-major storage. */
 matrix::matrix(int n)
     : size_(n), data_(std::make_unique<int[]>(element_count(n)))
 {
 }
 
+/** @brief Constructs an n-by-n matrix and copies row-major input data. */
 matrix::matrix(int n, int* t)
     : matrix(n)
 {
@@ -84,6 +87,7 @@ matrix::matrix(int n, int* t)
     }
 }
 
+/** @brief Constructs a deep copy of another matrix. */
 matrix::matrix(const matrix& m)
     : size_(m.size_), data_(std::make_unique<int[]>(element_count(m.size_)))
 {
@@ -93,16 +97,21 @@ matrix::matrix(const matrix& m)
     }
 }
 
+/** @brief Releases matrix-owned storage. */
 matrix::~matrix() = default;
 
-void matrix::alokuj(int n)
+/**
+ * @brief Allocates storage for n*n elements or enlarges existing storage.
+ * Existing storage is retained when n is equal to or smaller than the current size.
+ */
+matrix& matrix::alokuj(int n)
 {
     if (n <= 0) {
         throw std::invalid_argument("Matrix size must be positive");
     }
 
     if (n <= size_) {
-        return;
+        return *this;
     }
 
     auto new_data = std::make_unique<int[]>(element_count(n));
@@ -114,6 +123,7 @@ void matrix::alokuj(int n)
 
     data_.swap(new_data);
     size_ = n;
+    return *this;
 }
 
 std::size_t matrix::index(int x, int y) const
@@ -414,6 +424,73 @@ matrix matrix::operator-(int value) const
     return result;
 }
 
+/** @brief Prefix increment; adds one to every element. */
+matrix& matrix::operator++()
+{
+    return *this += 1;
+}
+
+/** @brief Postfix increment; adds one to every element. */
+matrix matrix::operator++(int)
+{
+    matrix previous(*this);
+    *this += 1;
+    return previous;
+}
+
+/** @brief Prefix decrement; subtracts one from every element. */
+matrix& matrix::operator--()
+{
+    return *this -= 1;
+}
+
+/** @brief Postfix decrement; subtracts one from every element. */
+matrix matrix::operator--(int)
+{
+    matrix previous(*this);
+    *this -= 1;
+    return previous;
+}
+
+/** @brief Adds an integer to every element in place. */
+matrix& matrix::operator+=(int value)
+{
+    const std::size_t count = element_count(size_);
+    for (std::size_t i = 0; i < count; ++i) {
+        (void)checked_sum(data_[i], value);
+    }
+    for (std::size_t i = 0; i < count; ++i) {
+        data_[i] = checked_sum(data_[i], value);
+    }
+    return *this;
+}
+
+/** @brief Subtracts an integer from every element in place. */
+matrix& matrix::operator-=(int value)
+{
+    const std::size_t count = element_count(size_);
+    for (std::size_t i = 0; i < count; ++i) {
+        (void)checked_int(static_cast<long long>(data_[i]) - value);
+    }
+    for (std::size_t i = 0; i < count; ++i) {
+        data_[i] = checked_int(static_cast<long long>(data_[i]) - value);
+    }
+    return *this;
+}
+
+/** @brief Multiplies every element in place by an integer. */
+matrix& matrix::operator*=(int value)
+{
+    const std::size_t count = element_count(size_);
+    for (std::size_t i = 0; i < count; ++i) {
+        (void)checked_product(data_[i], value);
+    }
+    for (std::size_t i = 0; i < count; ++i) {
+        data_[i] = checked_product(data_[i], value);
+    }
+    return *this;
+}
+
 matrix& matrix::operator()(double value)
 {
     if (!std::isfinite(value)) {
@@ -437,56 +514,7 @@ matrix& matrix::operator()(double value)
     return *this;
 }
 
-matrix matrix::operator++(int)
-{
-    matrix previous(*this);
-    *this += 1;
-    return previous;
-}
-
-matrix matrix::operator--(int)
-{
-    matrix previous(*this);
-    *this -= 1;
-    return previous;
-}
-
-matrix& matrix::operator+=(int value)
-{
-    const std::size_t count = element_count(size_);
-    for (std::size_t i = 0; i < count; ++i) {
-        (void)checked_sum(data_[i], value);
-    }
-    for (std::size_t i = 0; i < count; ++i) {
-        data_[i] += value;
-    }
-    return *this;
-}
-
-matrix& matrix::operator-=(int value)
-{
-    const std::size_t count = element_count(size_);
-    for (std::size_t i = 0; i < count; ++i) {
-        (void)checked_int(static_cast<long long>(data_[i]) - value);
-    }
-    for (std::size_t i = 0; i < count; ++i) {
-        data_[i] -= value;
-    }
-    return *this;
-}
-
-matrix& matrix::operator*=(int value)
-{
-    const std::size_t count = element_count(size_);
-    for (std::size_t i = 0; i < count; ++i) {
-        (void)checked_product(data_[i], value);
-    }
-    for (std::size_t i = 0; i < count; ++i) {
-        data_[i] *= value;
-    }
-    return *this;
-}
-
+/** @brief Compares sizes and every corresponding element for equality. */
 bool matrix::operator==(const matrix& m) const
 {
     if (size_ != m.size_) {
@@ -502,6 +530,7 @@ bool matrix::operator==(const matrix& m) const
     return true;
 }
 
+/** @brief Reports true only if every element is strictly greater. */
 bool matrix::operator>(const matrix& m) const
 {
     if (size_ != m.size_) {
@@ -517,6 +546,7 @@ bool matrix::operator>(const matrix& m) const
     return true;
 }
 
+/** @brief Reports true only if every element is strictly less. */
 bool matrix::operator<(const matrix& m) const
 {
     if (size_ != m.size_) {
