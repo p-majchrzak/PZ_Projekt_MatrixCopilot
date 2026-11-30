@@ -35,6 +35,14 @@ public:
     matrix operator+(int value) const;
     matrix operator*(int value) const;
     matrix operator-(int value) const;
+    matrix operator++(int);
+    matrix operator--(int);
+    matrix& operator+=(int value);
+    matrix& operator-=(int value);
+    matrix& operator*=(int value);
+    bool operator==(const matrix& m) const;
+    bool operator>(const matrix& m) const;
+    bool operator<(const matrix& m) const;
     matrix& operator()(double value);
 
     friend matrix operator+(int value, const matrix& m);
