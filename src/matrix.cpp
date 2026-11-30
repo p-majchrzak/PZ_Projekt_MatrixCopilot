@@ -199,14 +199,12 @@ matrix& matrix::diagonalna(int* t)
 matrix& matrix::diagonalna_k(int k, int* t)
 {
     if (size_ == 0) {
-        if (k != 0) {
-            throw std::out_of_range("Diagonal offset is out of range");
-        }
         return *this;
     }
 
     if (k < -(size_ - 1) || k > size_ - 1) {
-        throw std::out_of_range("Diagonal offset is out of range");
+        std::fill_n(data_.get(), element_count(size_), 0);
+        return *this;
     }
 
     const int distance = k < 0 ? -k : k;
@@ -437,6 +435,101 @@ matrix& matrix::operator()(double value)
         data_[i] += increment;
     }
     return *this;
+}
+
+matrix matrix::operator++(int)
+{
+    matrix previous(*this);
+    *this += 1;
+    return previous;
+}
+
+matrix matrix::operator--(int)
+{
+    matrix previous(*this);
+    *this -= 1;
+    return previous;
+}
+
+matrix& matrix::operator+=(int value)
+{
+    const std::size_t count = element_count(size_);
+    for (std::size_t i = 0; i < count; ++i) {
+        (void)checked_sum(data_[i], value);
+    }
+    for (std::size_t i = 0; i < count; ++i) {
+        data_[i] += value;
+    }
+    return *this;
+}
+
+matrix& matrix::operator-=(int value)
+{
+    const std::size_t count = element_count(size_);
+    for (std::size_t i = 0; i < count; ++i) {
+        (void)checked_int(static_cast<long long>(data_[i]) - value);
+    }
+    for (std::size_t i = 0; i < count; ++i) {
+        data_[i] -= value;
+    }
+    return *this;
+}
+
+matrix& matrix::operator*=(int value)
+{
+    const std::size_t count = element_count(size_);
+    for (std::size_t i = 0; i < count; ++i) {
+        (void)checked_product(data_[i], value);
+    }
+    for (std::size_t i = 0; i < count; ++i) {
+        data_[i] *= value;
+    }
+    return *this;
+}
+
+bool matrix::operator==(const matrix& m) const
+{
+    if (size_ != m.size_) {
+        return false;
+    }
+
+    const std::size_t count = element_count(size_);
+    for (std::size_t i = 0; i < count; ++i) {
+        if (data_[i] != m.data_[i]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool matrix::operator>(const matrix& m) const
+{
+    if (size_ != m.size_) {
+        return false;
+    }
+
+    const std::size_t count = element_count(size_);
+    for (std::size_t i = 0; i < count; ++i) {
+        if (data_[i] <= m.data_[i]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool matrix::operator<(const matrix& m) const
+{
+    if (size_ != m.size_) {
+        return false;
+    }
+
+    const std::size_t count = element_count(size_);
+    for (std::size_t i = 0; i < count; ++i) {
+        if (data_[i] >= m.data_[i]) {
+            return false;
+        }
+    }
+    return true;
 }
 
 matrix operator+(int value, const matrix& m)
