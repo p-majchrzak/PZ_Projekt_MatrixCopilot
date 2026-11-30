@@ -235,6 +235,67 @@ int main()
         created.wiersz(1, nullptr);
     }, failures);
 
+    run_test("przekatna writes ones only on the main diagonal", true, [&] {
+        int data[] = {1, 2, 3, 4, 5, 6, 7, 8, 9};
+        matrix created(3, data);
+        matrix& returned = created.przekatna();
+        require(&returned == &created, "przekatna should return this matrix");
+        const int expected[] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+        for (int row = 0; row < 3; ++row) {
+            for (int column = 0; column < 3; ++column) {
+                require(created.pokaz(row, column) == expected[row * 3 + column],
+                        "przekatna produced an incorrect element");
+            }
+        }
+    }, failures);
+
+    run_test("pod_przekatna writes ones strictly below the main diagonal", true, [&] {
+        int data[] = {1, 2, 3, 4, 5, 6, 7, 8, 9};
+        matrix created(3, data);
+        matrix& returned = created.pod_przekatna();
+        require(&returned == &created, "pod_przekatna should return this matrix");
+        const int expected[] = {0, 0, 0, 1, 0, 0, 1, 1, 0};
+        for (int row = 0; row < 3; ++row) {
+            for (int column = 0; column < 3; ++column) {
+                require(created.pokaz(row, column) == expected[row * 3 + column],
+                        "pod_przekatna produced an incorrect element");
+            }
+        }
+    }, failures);
+
+    run_test("nad_przekatna writes ones strictly above the main diagonal", true, [&] {
+        int data[] = {1, 2, 3, 4, 5, 6, 7, 8, 9};
+        matrix created(3, data);
+        matrix& returned = created.nad_przekatna();
+        require(&returned == &created, "nad_przekatna should return this matrix");
+        const int expected[] = {0, 1, 1, 0, 0, 1, 0, 0, 0};
+        for (int row = 0; row < 3; ++row) {
+            for (int column = 0; column < 3; ++column) {
+                require(created.pokaz(row, column) == expected[row * 3 + column],
+                        "nad_przekatna produced an incorrect element");
+            }
+        }
+    }, failures);
+
+    run_test("szachownica matches the 4x4 assignment example", true, [&] {
+        int data[] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
+        matrix created(4, data);
+        matrix& returned = created.szachownica();
+        require(&returned == &created, "szachownica should return this matrix");
+        const int expected[] = {
+            0, 1, 0, 1,
+            1, 0, 1, 0,
+            0, 1, 0, 1,
+            1, 0, 1, 0
+        };
+        for (int row = 0; row < 4; ++row) {
+            for (int column = 0; column < 4; ++column) {
+                require(created.pokaz(row, column) == expected[row * 4 + column],
+                        "szachownica produced an incorrect element");
+            }
+        }
+    }, failures);
+
     run_test("wstaw writes and pokaz returns the selected element", true, [&] {
         matrix created(3, distinct_data);
         matrix& returned = created.wstaw(1, 2, 42);
