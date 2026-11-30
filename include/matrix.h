@@ -20,6 +20,9 @@ public:
     matrix& losuj(int x);
     matrix& diagonalna(int* t);
     matrix& diagonalna_k(int k, int* t);
+    matrix& przekatna(int* t);
+    matrix& pod_przekatna(int* t);
+    matrix& nad_przekatna(int* t);
     matrix& kolumna(int x, int* t);
     matrix& wiersz(int y, int* t);
     matrix& przekatna();
