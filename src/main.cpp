@@ -2,6 +2,7 @@
 
 #include <exception>
 #include <iostream>
+#include <limits>
 #include <sstream>
 #include <stdexcept>
 #include <utility>
@@ -15,25 +16,12 @@ void require(bool condition, const char* message)
     }
 }
 
-int read_element(matrix& value, int row, int column)
+int read_element(const matrix& value, int row, int column)
 {
-    std::ostringstream output;
-    std::streambuf* previous = std::cout.rdbuf(output.rdbuf());
-    try {
-        value.pokaz(row, column);
-    } catch (...) {
-        std::cout.rdbuf(previous);
-        throw;
-    }
-    std::cout.rdbuf(previous);
-
-    int element = 0;
-    output >> element;
-    require(static_cast<bool>(output), "pokaz did not print a matrix element");
-    return element;
+    return value.pokaz(row, column);
 }
 
-void require_matrix(matrix& actual, const int* expected, int size, const char* message)
+void require_matrix(const matrix& actual, const int* expected, int size, const char* message)
 {
     for (int row = 0; row < size; ++row) {
         for (int column = 0; column < size; ++column) {
@@ -509,6 +497,156 @@ int main()
         created.wiersz(2, edge_values);
         require_matrix(created, last_row, 3,
                        "wiersz(2) produced an incorrect matrix");
+    }, failures);
+
+    run_test("matrix addition returns the element-wise sum without modifying inputs",
+             true, [&] {
+        int left_data[] = {1, 2, 3, 4};
+        int right_data[] = {5, 6, 7, 8};
+        const int expected[] = {6, 8, 10, 12};
+        matrix left(2, left_data);
+        matrix right(2, right_data);
+        matrix result = left + right;
+        require_matrix(result, expected, 2, "matrix addition returned incorrect values");
+        require(left.pokaz(0, 0) == 1 && right.pokaz(1, 1) == 8,
+                "matrix addition modified an input");
+        result.wstaw(0, 0, 99);
+        require(left.pokaz(0, 0) == 1, "matrix addition result aliases its input");
+    }, failures);
+
+    run_test("matrix multiplication returns the classical product", true, [&] {
+        int left_data[] = {1, 2, 3, 4};
+        int right_data[] = {5, 6, 7, 8};
+        const int expected[] = {19, 22, 43, 50};
+        matrix left(2, left_data);
+        matrix right(2, right_data);
+        matrix result = left * right;
+        require_matrix(result, expected, 2, "matrix multiplication returned incorrect values");
+        require(left.pokaz(0, 1) == 2 && right.pokaz(1, 0) == 7,
+                "matrix multiplication modified an input");
+    }, failures);
+
+    run_test("matrix addition supports a 3x3 matrix", true, [&] {
+        int values[] = {1, 2, 3, 4, 5, 6, 7, 8, 9};
+        const int expected[] = {2, 4, 6, 8, 10, 12, 14, 16, 18};
+        matrix value(3, values);
+        matrix result = value + value;
+        require_matrix(result, expected, 3, "3x3 matrix addition returned incorrect values");
+    }, failures);
+
+    run_test("matrix addition rejects different sizes", false, [&] {
+        matrix left(2, larger_data);
+        matrix right(3, distinct_data);
+        (void)(left + right);
+    }, failures);
+
+    run_test("matrix multiplication rejects different sizes", false, [&] {
+        matrix left(2, larger_data);
+        matrix right(3, distinct_data);
+        (void)(left * right);
+    }, failures);
+
+    run_test("matrix plus integer adds to every element", true, [&] {
+        int values[] = {1, 2, 3, 4};
+        const int expected[] = {11, 12, 13, 14};
+        matrix value(2, values);
+        matrix result = value + 10;
+        require_matrix(result, expected, 2, "matrix + int returned incorrect values");
+        require(value.pokaz(0, 0) == 1, "matrix + int modified its input");
+    }, failures);
+
+    run_test("matrix times integer multiplies every element", true, [&] {
+        int values[] = {1, 2, 3, 4};
+        const int expected[] = {3, 6, 9, 12};
+        matrix value(2, values);
+        matrix result = value * 3;
+        require_matrix(result, expected, 2, "matrix * int returned incorrect values");
+        require(value.pokaz(1, 1) == 4, "matrix * int modified its input");
+    }, failures);
+
+    run_test("matrix minus integer subtracts from every element", true, [&] {
+        int values[] = {1, 2, 3, 4};
+        const int expected[] = {-1, 0, 1, 2};
+        matrix value(2, values);
+        matrix result = value - 2;
+        require_matrix(result, expected, 2, "matrix - int returned incorrect values");
+        require(value.pokaz(0, 0) == 1, "matrix - int modified its input");
+    }, failures);
+
+    run_test("integer plus matrix adds to every element", true, [&] {
+        int values[] = {1, 2, 3, 4};
+        const int expected[] = {11, 12, 13, 14};
+        matrix value(2, values);
+        matrix result = 10 + value;
+        require_matrix(result, expected, 2, "int + matrix returned incorrect values");
+    }, failures);
+
+    run_test("integer times matrix multiplies every element", true, [&] {
+        int values[] = {1, 2, 3, 4};
+        const int expected[] = {3, 6, 9, 12};
+        matrix value(2, values);
+        matrix result = 3 * value;
+        require_matrix(result, expected, 2, "int * matrix returned incorrect values");
+    }, failures);
+
+    run_test("integer minus matrix preserves operand order", true, [&] {
+        int values[] = {1, 2, 3, 4};
+        const int expected[] = {9, 8, 7, 6};
+        matrix value(2, values);
+        matrix result = 10 - value;
+        require_matrix(result, expected, 2, "int - matrix returned incorrect values");
+    }, failures);
+
+    run_test("matrix call adds the truncated positive double in place", true, [&] {
+        int values[] = {1, 2, 3, 4};
+        const int expected[] = {3, 4, 5, 6};
+        matrix value(2, values);
+        matrix& returned = value(2.9);
+        require(&returned == &value, "matrix call should return this matrix");
+        require_matrix(value, expected, 2, "matrix call returned incorrect values");
+    }, failures);
+
+    run_test("matrix call truncates negative doubles toward zero", true, [&] {
+        int values[] = {1, 2, 3, 4};
+        const int expected[] = {0, 1, 2, 3};
+        matrix value(2, values);
+        value(-1.9);
+        require_matrix(value, expected, 2, "matrix call truncated a negative value incorrectly");
+    }, failures);
+
+    run_test("matrix call rejects non-finite increments without changing the matrix",
+             false, [&] {
+        int values[] = {1, 2, 3, 4};
+        matrix value(2, values);
+        value(std::numeric_limits<double>::infinity());
+        require(value.pokaz(0, 0) == 1, "failed matrix call modified the matrix");
+    }, failures);
+
+    run_test("matrix output aligns columns and separates rows", true, [&] {
+        int values[] = {1, -22, 300, 4};
+        matrix value(2, values);
+        std::ostringstream output;
+        output << value;
+        require(output.str() == "  1 -22\n300   4",
+                "matrix output was not aligned as expected");
+    }, failures);
+
+    run_test("matrix addition detects integer overflow", false, [&] {
+        int values[] = {std::numeric_limits<int>::max()};
+        matrix value(1, values);
+        (void)(value + 1);
+    }, failures);
+
+    run_test("matrix multiplication detects integer overflow", false, [&] {
+        int values[] = {std::numeric_limits<int>::max()};
+        matrix value(1, values);
+        (void)(value * 2);
+    }, failures);
+
+    run_test("matrix product detects integer overflow", false, [&] {
+        int values[] = {std::numeric_limits<int>::max()};
+        matrix value(1, values);
+        (void)(value * value);
     }, failures);
 
     // Tests for przekatna, pod_przekatna, nad_przekatna, and szachownica.
