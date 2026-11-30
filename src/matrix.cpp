@@ -2,7 +2,12 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <iostream>
+#include <limits>
+#include <numeric>
+#include <random>
 #include <stdexcept>
+#include <vector>
 
 namespace {
 
@@ -12,7 +17,23 @@ std::size_t element_count(int n)
         throw std::invalid_argument("Matrix size cannot be negative");
     }
 
-    return static_cast<std::size_t>(n) * static_cast<std::size_t>(n);
+    const auto size = static_cast<std::size_t>(n);
+    if (size != 0 && size > std::numeric_limits<std::size_t>::max() / size) {
+        throw std::length_error("Matrix size is too large");
+    }
+
+    const auto count = size * size;
+    if (count > std::numeric_limits<std::size_t>::max() / sizeof(int)) {
+        throw std::length_error("Matrix allocation is too large");
+    }
+
+    return count;
+}
+
+std::mt19937& random_engine()
+{
+    static thread_local std::mt19937 engine(std::random_device{}());
+    return engine;
 }
 
 } // namespace
@@ -70,4 +91,63 @@ void matrix::alokuj(int n)
 
     data_.swap(new_data);
     size_ = n;
+}
+
+std::size_t matrix::index(int x, int y) const
+{
+    if (x < 0 || y < 0 || x >= size_ || y >= size_) {
+        throw std::out_of_range("Matrix index is out of range");
+    }
+
+    return static_cast<std::size_t>(y) * static_cast<std::size_t>(size_)
+        + static_cast<std::size_t>(x);
+}
+
+void matrix::wstaw(int x, int y, int wartosc)
+{
+    data_[index(x, y)] = wartosc;
+}
+
+void matrix::pokaz(int x, int y)
+{
+    std::cout << data_[index(x, y)] << '\n';
+}
+
+void matrix::dowroc()
+{
+    for (int row = 0; row < size_; ++row) {
+        for (int column = row + 1; column < size_; ++column) {
+            std::swap(data_[static_cast<std::size_t>(row) * size_ + column],
+                      data_[static_cast<std::size_t>(column) * size_ + row]);
+        }
+    }
+}
+
+void matrix::losuj()
+{
+    const auto count = element_count(size_);
+    std::uniform_int_distribution<int> digit(0, 9);
+    for (std::size_t i = 0; i < count; ++i) {
+        data_[i] = digit(random_engine());
+    }
+}
+
+void matrix::losuj(int x)
+{
+    const auto count = element_count(size_);
+    if (x < 0 || static_cast<std::size_t>(x) > count) {
+        throw std::invalid_argument("Randomized element count is out of range");
+    }
+    if (x == 0) {
+        return;
+    }
+
+    std::vector<std::size_t> positions(count);
+    std::iota(positions.begin(), positions.end(), 0);
+    std::shuffle(positions.begin(), positions.end(), random_engine());
+
+    std::uniform_int_distribution<int> digit(0, 9);
+    for (int i = 0; i < x; ++i) {
+        data_[positions[static_cast<std::size_t>(i)]] = digit(random_engine());
+    }
 }
