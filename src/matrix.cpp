@@ -227,3 +227,47 @@ matrix& matrix::wiersz(int y, int* t)
     std::copy_n(t, size_, data_.get() + static_cast<std::size_t>(y) * size_);
     return *this;
 }
+
+matrix& matrix::przekatna()
+{
+    for (int row = 0; row < size_; ++row) {
+        for (int column = 0; column < size_; ++column) {
+            data_[static_cast<std::size_t>(row) * size_ + column]
+                = row == column ? 1 : 0;
+        }
+    }
+    return *this;
+}
+
+matrix& matrix::pod_przekatna()
+{
+    for (int row = 0; row < size_; ++row) {
+        for (int column = 0; column < size_; ++column) {
+            data_[static_cast<std::size_t>(row) * size_ + column]
+                = row > column ? 1 : 0;
+        }
+    }
+    return *this;
+}
+
+matrix& matrix::nad_przekatna()
+{
+    for (int row = 0; row < size_; ++row) {
+        for (int column = 0; column < size_; ++column) {
+            data_[static_cast<std::size_t>(row) * size_ + column]
+                = row < column ? 1 : 0;
+        }
+    }
+    return *this;
+}
+
+matrix& matrix::szachownica()
+{
+    for (int row = 0; row < size_; ++row) {
+        for (int column = 0; column < size_; ++column) {
+            data_[static_cast<std::size_t>(row) * size_ + column]
+                = (row + column) % 2;
+        }
+    }
+    return *this;
+}

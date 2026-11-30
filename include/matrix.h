@@ -21,6 +21,10 @@ public:
     matrix& diagonalna_k(int k, int* t);
     matrix& kolumna(int x, int* t);
     matrix& wiersz(int y, int* t);
+    matrix& przekatna();
+    matrix& pod_przekatna();
+    matrix& nad_przekatna();
+    matrix& szachownica();
 
 private:
     int size_;
