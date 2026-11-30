@@ -1,11 +1,15 @@
 #include "matrix.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
+#include <iomanip>
 #include <limits>
 #include <numeric>
+#include <ostream>
 #include <random>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 namespace {
@@ -27,6 +31,26 @@ std::size_t element_count(int n)
     }
 
     return count;
+}
+
+int checked_int(long long value)
+{
+    if (value < std::numeric_limits<int>::min()
+        || value > std::numeric_limits<int>::max()) {
+        throw std::overflow_error("Matrix arithmetic result is out of range");
+    }
+
+    return static_cast<int>(value);
+}
+
+int checked_sum(int lhs, int rhs)
+{
+    return checked_int(static_cast<long long>(lhs) + rhs);
+}
+
+int checked_product(int lhs, int rhs)
+{
+    return checked_int(static_cast<long long>(lhs) * rhs);
 }
 
 std::mt19937& random_engine()
@@ -60,7 +84,7 @@ matrix::matrix(int n, int* t)
     }
 }
 
-matrix::matrix(matrix& m)
+matrix::matrix(const matrix& m)
     : size_(m.size_), data_(std::make_unique<int[]>(element_count(m.size_)))
 {
     const std::size_t count = element_count(m.size_);
@@ -270,4 +294,141 @@ matrix& matrix::szachownica()
         }
     }
     return *this;
+}
+
+matrix matrix::operator+(const matrix& m) const
+{
+    if (size_ != m.size_) {
+        throw std::invalid_argument("Matrix sizes must match for addition");
+    }
+
+    matrix result(size_);
+    const std::size_t count = element_count(size_);
+    for (std::size_t i = 0; i < count; ++i) {
+        result.data_[i] = checked_sum(data_[i], m.data_[i]);
+    }
+    return result;
+}
+
+matrix matrix::operator*(const matrix& m) const
+{
+    if (size_ != m.size_) {
+        throw std::invalid_argument("Matrix sizes must match for multiplication");
+    }
+
+    matrix result(size_);
+    for (int row = 0; row < size_; ++row) {
+        for (int column = 0; column < size_; ++column) {
+            long long sum = 0;
+            for (int inner = 0; inner < size_; ++inner) {
+                const long long product =
+                    static_cast<long long>(data_[static_cast<std::size_t>(row) * size_ + inner])
+                    * m.data_[static_cast<std::size_t>(inner) * size_ + column];
+
+                if ((product > 0 && sum > std::numeric_limits<long long>::max() - product)
+                    || (product < 0 && sum < std::numeric_limits<long long>::min() - product)) {
+                    throw std::overflow_error("Matrix multiplication result is out of range");
+                }
+                sum += product;
+            }
+            result.data_[static_cast<std::size_t>(row) * size_ + column] = checked_int(sum);
+        }
+    }
+    return result;
+}
+
+matrix matrix::operator+(int value) const
+{
+    matrix result(size_);
+    const std::size_t count = element_count(size_);
+    for (std::size_t i = 0; i < count; ++i) {
+        result.data_[i] = checked_sum(data_[i], value);
+    }
+    return result;
+}
+
+matrix matrix::operator*(int value) const
+{
+    matrix result(size_);
+    const std::size_t count = element_count(size_);
+    for (std::size_t i = 0; i < count; ++i) {
+        result.data_[i] = checked_product(data_[i], value);
+    }
+    return result;
+}
+
+matrix matrix::operator-(int value) const
+{
+    matrix result(size_);
+    const std::size_t count = element_count(size_);
+    for (std::size_t i = 0; i < count; ++i) {
+        result.data_[i] = checked_int(static_cast<long long>(data_[i]) - value);
+    }
+    return result;
+}
+
+matrix& matrix::operator()(double value)
+{
+    if (!std::isfinite(value)) {
+        throw std::invalid_argument("Matrix increment must be finite");
+    }
+
+    const double integral = std::trunc(value);
+    if (integral < std::numeric_limits<int>::min()
+        || integral > std::numeric_limits<int>::max()) {
+        throw std::overflow_error("Matrix increment is out of range");
+    }
+
+    const int increment = static_cast<int>(integral);
+    const std::size_t count = element_count(size_);
+    for (std::size_t i = 0; i < count; ++i) {
+        (void)checked_sum(data_[i], increment);
+    }
+    for (std::size_t i = 0; i < count; ++i) {
+        data_[i] += increment;
+    }
+    return *this;
+}
+
+matrix operator+(int value, const matrix& m)
+{
+    return m + value;
+}
+
+matrix operator*(int value, const matrix& m)
+{
+    return m * value;
+}
+
+matrix operator-(int value, const matrix& m)
+{
+    matrix result(m.size_);
+    const std::size_t count = element_count(m.size_);
+    for (std::size_t i = 0; i < count; ++i) {
+        result.data_[i] = checked_int(static_cast<long long>(value) - m.data_[i]);
+    }
+    return result;
+}
+
+std::ostream& operator<<(std::ostream& output, const matrix& m)
+{
+    const std::size_t count = element_count(m.size_);
+    std::size_t width = 1;
+    for (std::size_t i = 0; i < count; ++i) {
+        width = std::max(width, std::to_string(m.data_[i]).size());
+    }
+
+    for (int row = 0; row < m.size_; ++row) {
+        for (int column = 0; column < m.size_; ++column) {
+            if (column != 0) {
+                output << ' ';
+            }
+            output << std::setw(static_cast<int>(width))
+                   << m.data_[static_cast<std::size_t>(row) * m.size_ + column];
+        }
+        if (row + 1 < m.size_) {
+            output << '\n';
+        }
+    }
+    return output;
 }
