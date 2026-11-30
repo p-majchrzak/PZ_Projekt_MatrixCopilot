@@ -1,3 +1,11 @@
+/**
+ * @file main.cpp
+ * @brief Test runner for the matrix class.
+ *
+ * Constructs matrix objects and verifies constructors, matrix operations,
+ * scalar operations, comparisons, overflow handling, and output formatting.
+ */
+
 #include "matrix.h"
 
 #include <exception>
@@ -10,6 +18,12 @@
 
 namespace {
 
+/**
+ * @brief Checks a test condition and reports a failure through an exception.
+ * @param condition Condition that must be true.
+ * @param message Description of the failed requirement.
+ * @throws std::runtime_error If condition is false.
+ */
 void require(bool condition, const char* message)
 {
     if (!condition) {
@@ -17,11 +31,27 @@ void require(bool condition, const char* message)
     }
 }
 
+/**
+ * @brief Reads an element from a matrix for use in test assertions.
+ * @param value Matrix to read.
+ * @param row Zero-based row index.
+ * @param column Zero-based column index.
+ * @return Element at the requested position.
+ * @throws std::out_of_range If row or column is outside the matrix.
+ */
 int read_element(const matrix& value, int row, int column)
 {
     return value.pokaz(row, column);
 }
 
+/**
+ * @brief Checks that a square matrix matches an expected row-major array.
+ * @param actual Matrix to verify.
+ * @param expected Pointer to size*size expected elements.
+ * @param size Matrix size.
+ * @param message Description of the failed requirement.
+ * @throws std::runtime_error If an element differs from the expected value.
+ */
 void require_matrix(const matrix& actual, const int* expected, int size, const char* message)
 {
     for (int row = 0; row < size; ++row) {
@@ -32,6 +62,17 @@ void require_matrix(const matrix& actual, const int* expected, int size, const c
     }
 }
 
+/**
+ * @brief Executes one test and updates the failure count.
+ * @tparam Test Callable test type.
+ * @param name Human-readable test name.
+ * @param expected Whether the test is expected to complete successfully.
+ * @param test Callable containing the test operations.
+ * @param failures Reference to the total failure count.
+ *
+ * Standard and unknown exceptions thrown by a test are caught, presented on
+ * standard output, and compared with the expected outcome.
+ */
 template <typename Test>
 void run_test(const char* name, bool expected, Test&& test, int& failures)
 {
@@ -56,6 +97,21 @@ void run_test(const char* name, bool expected, Test&& test, int& failures)
 
 } // namespace
 
+/**
+ * @brief Runs the matrix test suite and reports the result.
+ *
+ * The function creates matrix objects using the default, size-based, data,
+ * copy, and allocation-based constructors. It executes matrix, scalar, and
+ * comparison operations; verifies returned values and in-place behavior;
+ * and checks invalid-input and overflow handling.
+ *
+ * Each test is run through run_test(), which catches standard and unknown
+ * exceptions, prints PASS or FAIL on standard output, and increments the
+ * failure count when the actual result differs from the expected result.
+ * The final summary reports whether every test passed.
+ *
+ * @return Zero if all tests pass; one if at least one test fails.
+ */
 int main()
 {
     int failures = 0;

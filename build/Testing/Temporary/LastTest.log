@@ -1,0 +1,149 @@
+Start testing: Nov 30 16:58 CET
+----------------------------------------------------------
+1/1 Testing: matrix_demo
+1/1 Test: matrix_demo
+Command: "/Users/piotrmajchrzak/Desktop/PZ_Projekt_MatrixCopilot/build/matrix_demo"
+Directory: /Users/piotrmajchrzak/Desktop/PZ_Projekt_MatrixCopilot/build
+"matrix_demo" start time: Nov 30 16:58 CET
+Output:
+----------------------------------------------------------
+PASS: default constructor creates an empty matrix (expected success, got success)
+PASS: size constructor creates a 1x1 matrix (expected success, got success)
+PASS: size constructor creates a matrix larger than 1x1 (expected success, got success)
+PASS: data constructor creates a 1x1 matrix (expected success, got success)
+PASS: data constructor creates a 2x2 matrix (expected success, got success)
+PASS: copy constructor copies a 2x2 matrix (expected success, got success)
+PASS: alokuj reallocates a 1x1 matrix to 3x3 (expected success, got success)
+PASS: alokuj accepts the existing matrix size (expected success, got success)
+PASS: diagonalna writes the main diagonal and clears other elements (expected success, got success)
+  Exception: Diagonal data cannot be null
+PASS: diagonalna rejects a null data pointer (expected failure, got failure)
+PASS: diagonalna_k writes an upper diagonal (expected success, got success)
+PASS: diagonalna_k with zero writes the main diagonal (expected success, got success)
+PASS: diagonalna_k writes a lower diagonal (expected success, got success)
+PASS: diagonalna_k clears the matrix for a positive out-of-range offset (expected success, got success)
+PASS: diagonalna_k clears the matrix for a negative out-of-range offset (expected success, got success)
+  Exception: Diagonal data cannot be null
+PASS: diagonalna_k rejects a null data pointer (expected failure, got failure)
+PASS: kolumna copies values into the selected column (expected success, got success)
+  Exception: Column index is out of range
+PASS: kolumna rejects an out-of-range index (expected failure, got failure)
+  Exception: Column data cannot be null
+PASS: kolumna rejects a null data pointer (expected failure, got failure)
+PASS: wiersz copies values into the selected row (expected success, got success)
+  Exception: Row index is out of range
+PASS: wiersz rejects an out-of-range index (expected failure, got failure)
+  Exception: Row data cannot be null
+PASS: wiersz rejects a null data pointer (expected failure, got failure)
+PASS: przekatna writes ones only on the main diagonal (expected success, got success)
+PASS: pod_przekatna writes ones strictly below the main diagonal (expected success, got success)
+PASS: nad_przekatna writes ones strictly above the main diagonal (expected success, got success)
+PASS: szachownica matches the 4x4 assignment example (expected success, got success)
+PASS: wstaw writes and pokaz returns the selected element (expected success, got success)
+  Exception: Matrix index is out of range
+PASS: wstaw rejects negative row indices (expected failure, got failure)
+  Exception: Matrix index is out of range
+PASS: wstaw rejects negative column indices (expected failure, got failure)
+  Exception: Matrix index is out of range
+PASS: wstaw rejects row indices past the matrix size (expected failure, got failure)
+  Exception: Matrix index is out of range
+PASS: wstaw rejects column indices past the matrix size (expected failure, got failure)
+  Exception: Matrix index is out of range
+PASS: pokaz rejects negative column indices (expected failure, got failure)
+  Exception: Matrix index is out of range
+PASS: pokaz rejects negative row indices (expected failure, got failure)
+  Exception: Matrix index is out of range
+PASS: pokaz rejects row indices past the matrix size (expected failure, got failure)
+  Exception: Matrix index is out of range
+PASS: pokaz rejects column indices past the matrix size (expected failure, got failure)
+PASS: dowroc transposes a matrix with distinct values (expected success, got success)
+PASS: losuj fills every element with a digit from 0 to 9 (expected success, got success)
+PASS: losuj(x) changes exactly x elements to digits from 0 to 9 (expected success, got success)
+PASS: losuj(0) does not change any elements (expected success, got success)
+  Exception: Randomized element count is out of range
+PASS: losuj(x) rejects a negative count (expected failure, got failure)
+  Exception: Randomized element count is out of range
+PASS: losuj(x) rejects a count larger than the number of elements (expected failure, got failure)
+PASS: diagonalna writes table values on the main diagonal and zeros elsewhere (expected success, got success)
+PASS: diagonalna_k(0) matches the main diagonal (expected success, got success)
+PASS: diagonalna_k(1) places values one diagonal above the main diagonal (expected success, got success)
+PASS: diagonalna_k(-1) places values one diagonal below the main diagonal (expected success, got success)
+PASS: diagonalna_k(2) places values on the upper edge diagonal (expected success, got success)
+PASS: diagonalna_k(-2) places values on the lower edge diagonal (expected success, got success)
+PASS: diagonalna_k accepts an out-of-range shift on an empty matrix (expected success, got success)
+PASS: diagonalna_k clears an out-of-range diagonal before reading its data (expected success, got success)
+PASS: kolumna writes values into the first column only (expected success, got success)
+PASS: kolumna writes values into the last column only (expected success, got success)
+PASS: wiersz writes values into the first row only (expected success, got success)
+PASS: wiersz writes values into the last row only (expected success, got success)
+PASS: matrix addition returns the element-wise sum without modifying inputs (expected success, got success)
+PASS: matrix multiplication returns the classical product (expected success, got success)
+PASS: matrix addition supports a 3x3 matrix (expected success, got success)
+  Exception: Matrix sizes must match for addition
+PASS: matrix addition rejects different sizes (expected failure, got failure)
+  Exception: Matrix sizes must match for multiplication
+PASS: matrix multiplication rejects different sizes (expected failure, got failure)
+PASS: matrix plus integer adds to every element (expected success, got success)
+PASS: matrix times integer multiplies every element (expected success, got success)
+PASS: matrix minus integer subtracts from every element (expected success, got success)
+PASS: integer plus matrix adds to every element (expected success, got success)
+PASS: integer times matrix multiplies every element (expected success, got success)
+PASS: integer minus matrix preserves operand order (expected success, got success)
+PASS: matrix call adds the truncated positive double in place (expected success, got success)
+PASS: matrix call truncates negative doubles toward zero (expected success, got success)
+  Exception: Matrix increment must be finite
+PASS: matrix call rejects non-finite increments without changing the matrix (expected failure, got failure)
+PASS: matrix output aligns columns and separates rows (expected success, got success)
+PASS: alokuj returns this and allocates a default matrix (expected success, got success)
+PASS: a 30x30 matrix supports core operations (expected success, got success)
+PASS: postfix increment modifies every element in place (expected success, got success)
+PASS: postfix decrement modifies every element in place (expected success, got success)
+PASS: compound scalar operators modify every element (expected success, got success)
+  Exception: Matrix arithmetic result is out of range
+PASS: compound scalar operators detect overflow (expected failure, got failure)
+PASS: equality comparison compares size and elements (expected success, got success)
+PASS: greater comparison requires every element to be greater (expected success, got success)
+PASS: less comparison requires every element to be less (expected success, got success)
+PASS: comparisons return false for matrices of different sizes (expected success, got success)
+  Exception: Matrix arithmetic result is out of range
+PASS: matrix addition detects integer overflow (expected failure, got failure)
+  Exception: Matrix arithmetic result is out of range
+PASS: matrix multiplication detects integer overflow (expected failure, got failure)
+  Exception: Matrix arithmetic result is out of range
+PASS: matrix product detects integer overflow (expected failure, got failure)
+PASS: post-increment returns the old matrix and increments the object (expected success, got success)
+PASS: post-decrement returns the old matrix and decrements the object (expected success, got success)
+PASS: operator+= handles positive, negative, and zero arguments (expected success, got success)
+PASS: operator-= handles positive, negative, and zero arguments (expected success, got success)
+PASS: operator*= handles positive, negative, and zero arguments (expected success, got success)
+PASS: comparison operators handle equal and single-element-different matrices (expected success, got success)
+PASS: comparison operators require every corresponding element to match (expected success, got success)
+PASS: comparison operators return false for different matrix sizes (expected success, got success)
+PASS: compound operators do not partially modify a matrix on overflow (expected success, got success)
+PASS: matrix operators handle a 30x30 matrix (expected success, got success)
+PASS: przekatna creates the expected 1x1 matrix (expected success, got success)
+PASS: przekatna creates the expected 2x2 matrix (expected success, got success)
+PASS: przekatna creates the expected 4x4 matrix (expected success, got success)
+PASS: przekatna creates the expected 5x5 matrix (expected success, got success)
+PASS: pod_przekatna creates the expected 1x1 matrix (expected success, got success)
+PASS: pod_przekatna creates the expected 2x2 matrix (expected success, got success)
+PASS: pod_przekatna creates the expected 4x4 matrix (expected success, got success)
+PASS: pod_przekatna creates the expected 5x5 matrix (expected success, got success)
+PASS: nad_przekatna creates the expected 1x1 matrix (expected success, got success)
+PASS: nad_przekatna creates the expected 2x2 matrix (expected success, got success)
+PASS: nad_przekatna creates the expected 4x4 matrix (expected success, got success)
+PASS: nad_przekatna creates the expected 5x5 matrix (expected success, got success)
+PASS: szachownica creates the expected 1x1 matrix (expected success, got success)
+PASS: szachownica creates the expected 2x2 matrix (expected success, got success)
+PASS: szachownica creates the expected 4x4 matrix (expected success, got success)
+PASS: szachownica creates the expected 5x5 matrix (expected success, got success)
+All tests passed.
+<end of output>
+Test time =   0.33 sec
+----------------------------------------------------------
+Test Passed.
+"matrix_demo" end time: Nov 30 16:58 CET
+"matrix_demo" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Nov 30 16:58 CET
