@@ -12,11 +12,15 @@ public:
     ~matrix();
 
     void alokuj(int n);
-    void wstaw(int x, int y, int wartosc);
-    void pokaz(int x, int y);
-    void dowroc();
-    void losuj();
-    void losuj(int x);
+    matrix& wstaw(int x, int y, int wartosc);
+    int pokaz(int x, int y) const;
+    matrix& dowroc();
+    matrix& losuj();
+    matrix& losuj(int x);
+    matrix& diagonalna(int* t);
+    matrix& diagonalna_k(int k, int* t);
+    matrix& kolumna(int x, int* t);
+    matrix& wiersz(int y, int* t);
 
 private:
     int size_;

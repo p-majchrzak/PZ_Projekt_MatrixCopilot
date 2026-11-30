@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <cstddef>
-#include <iostream>
 #include <limits>
 #include <numeric>
 #include <random>
@@ -99,21 +98,22 @@ std::size_t matrix::index(int x, int y) const
         throw std::out_of_range("Matrix index is out of range");
     }
 
-    return static_cast<std::size_t>(y) * static_cast<std::size_t>(size_)
-        + static_cast<std::size_t>(x);
+    return static_cast<std::size_t>(x) * static_cast<std::size_t>(size_)
+        + static_cast<std::size_t>(y);
 }
 
-void matrix::wstaw(int x, int y, int wartosc)
+matrix& matrix::wstaw(int x, int y, int wartosc)
 {
     data_[index(x, y)] = wartosc;
+    return *this;
 }
 
-void matrix::pokaz(int x, int y)
+int matrix::pokaz(int x, int y) const
 {
-    std::cout << data_[index(x, y)] << '\n';
+    return data_[index(x, y)];
 }
 
-void matrix::dowroc()
+matrix& matrix::dowroc()
 {
     for (int row = 0; row < size_; ++row) {
         for (int column = row + 1; column < size_; ++column) {
@@ -121,25 +121,27 @@ void matrix::dowroc()
                       data_[static_cast<std::size_t>(column) * size_ + row]);
         }
     }
+    return *this;
 }
 
-void matrix::losuj()
+matrix& matrix::losuj()
 {
     const auto count = element_count(size_);
     std::uniform_int_distribution<int> digit(0, 9);
     for (std::size_t i = 0; i < count; ++i) {
         data_[i] = digit(random_engine());
     }
+    return *this;
 }
 
-void matrix::losuj(int x)
+matrix& matrix::losuj(int x)
 {
     const auto count = element_count(size_);
     if (x < 0 || static_cast<std::size_t>(x) > count) {
         throw std::invalid_argument("Randomized element count is out of range");
     }
     if (x == 0) {
-        return;
+        return *this;
     }
 
     std::vector<std::size_t> positions(count);
@@ -150,4 +152,78 @@ void matrix::losuj(int x)
     for (int i = 0; i < x; ++i) {
         data_[positions[static_cast<std::size_t>(i)]] = digit(random_engine());
     }
+    return *this;
+}
+
+matrix& matrix::diagonalna(int* t)
+{
+    if (size_ == 0) {
+        return *this;
+    }
+    if (t == nullptr) {
+        throw std::invalid_argument("Diagonal data cannot be null");
+    }
+
+    const auto count = element_count(size_);
+    std::fill_n(data_.get(), count, 0);
+    for (int i = 0; i < size_; ++i) {
+        data_[static_cast<std::size_t>(i) * size_ + i] = t[i];
+    }
+    return *this;
+}
+
+matrix& matrix::diagonalna_k(int k, int* t)
+{
+    if (size_ == 0) {
+        if (k != 0) {
+            throw std::out_of_range("Diagonal offset is out of range");
+        }
+        return *this;
+    }
+
+    if (k < -(size_ - 1) || k > size_ - 1) {
+        throw std::out_of_range("Diagonal offset is out of range");
+    }
+
+    const int distance = k < 0 ? -k : k;
+    const int diagonal_size = size_ - distance;
+    if (t == nullptr) {
+        throw std::invalid_argument("Diagonal data cannot be null");
+    }
+
+    std::fill_n(data_.get(), element_count(size_), 0);
+    for (int i = 0; i < diagonal_size; ++i) {
+        const int row = k < 0 ? i + distance : i;
+        const int column = k > 0 ? i + distance : i;
+        data_[static_cast<std::size_t>(row) * size_ + column] = t[i];
+    }
+    return *this;
+}
+
+matrix& matrix::kolumna(int x, int* t)
+{
+    if (x < 0 || x >= size_) {
+        throw std::out_of_range("Column index is out of range");
+    }
+    if (t == nullptr) {
+        throw std::invalid_argument("Column data cannot be null");
+    }
+
+    for (int row = 0; row < size_; ++row) {
+        data_[static_cast<std::size_t>(row) * size_ + x] = t[row];
+    }
+    return *this;
+}
+
+matrix& matrix::wiersz(int y, int* t)
+{
+    if (y < 0 || y >= size_) {
+        throw std::out_of_range("Row index is out of range");
+    }
+    if (t == nullptr) {
+        throw std::invalid_argument("Row data cannot be null");
+    }
+
+    std::copy_n(t, size_, data_.get() + static_cast<std::size_t>(y) * size_);
+    return *this;
 }

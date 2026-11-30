@@ -81,6 +81,131 @@ int main()
         created.alokuj(2);
     }, failures);
 
+    run_test("diagonalna writes the main diagonal and clears other elements", true, [&] {
+        matrix created(3, distinct_data);
+        int values[] = {11, 22, 33};
+        matrix& returned = created.diagonalna(values);
+        require(&returned == &created, "diagonalna should return this matrix");
+        const int expected[] = {11, 0, 0, 0, 22, 0, 0, 0, 33};
+        for (int row = 0; row < 3; ++row) {
+            for (int column = 0; column < 3; ++column) {
+                require(created.pokaz(row, column) == expected[row * 3 + column],
+                        "diagonalna produced an incorrect element");
+            }
+        }
+    }, failures);
+
+    run_test("diagonalna rejects a null data pointer", false, [&] {
+        matrix created(2);
+        created.diagonalna(nullptr);
+    }, failures);
+
+    run_test("diagonalna_k writes an upper diagonal", true, [&] {
+        matrix created(3, distinct_data);
+        int values[] = {12, 23};
+        created.diagonalna_k(1, values);
+        const int expected[] = {0, 12, 0, 0, 0, 23, 0, 0, 0};
+        for (int row = 0; row < 3; ++row) {
+            for (int column = 0; column < 3; ++column) {
+                require(created.pokaz(row, column) == expected[row * 3 + column],
+                        "diagonalna_k produced an incorrect upper diagonal");
+            }
+        }
+    }, failures);
+
+    run_test("diagonalna_k with zero writes the main diagonal", true, [&] {
+        matrix created(3, distinct_data);
+        int values[] = {11, 22, 33};
+        created.diagonalna_k(0, values);
+        const int expected[] = {11, 0, 0, 0, 22, 0, 0, 0, 33};
+        for (int row = 0; row < 3; ++row) {
+            for (int column = 0; column < 3; ++column) {
+                require(created.pokaz(row, column) == expected[row * 3 + column],
+                        "diagonalna_k with zero produced an incorrect element");
+            }
+        }
+    }, failures);
+
+    run_test("diagonalna_k writes a lower diagonal", true, [&] {
+        matrix created(3, distinct_data);
+        int values[] = {21, 32};
+        created.diagonalna_k(-1, values);
+        const int expected[] = {0, 0, 0, 21, 0, 0, 0, 32, 0};
+        for (int row = 0; row < 3; ++row) {
+            for (int column = 0; column < 3; ++column) {
+                require(created.pokaz(row, column) == expected[row * 3 + column],
+                        "diagonalna_k produced an incorrect lower diagonal");
+            }
+        }
+    }, failures);
+
+    run_test("diagonalna_k rejects offsets outside the matrix", false, [&] {
+        matrix created(3);
+        int values[] = {1};
+        created.diagonalna_k(3, values);
+    }, failures);
+
+    run_test("diagonalna_k rejects offsets below the matrix", false, [&] {
+        matrix created(3);
+        int values[] = {1};
+        created.diagonalna_k(-3, values);
+    }, failures);
+
+    run_test("diagonalna_k rejects a null data pointer", false, [&] {
+        matrix created(2);
+        created.diagonalna_k(0, nullptr);
+    }, failures);
+
+    run_test("kolumna copies values into the selected column", true, [&] {
+        matrix created(3, distinct_data);
+        int values[] = {10, 20, 30};
+        matrix& returned = created.kolumna(1, values);
+        require(&returned == &created, "kolumna should return this matrix");
+        const int expected[] = {1, 10, 3, 4, 20, 6, 7, 30, 9};
+        for (int row = 0; row < 3; ++row) {
+            for (int column = 0; column < 3; ++column) {
+                require(created.pokaz(row, column) == expected[row * 3 + column],
+                        "kolumna changed an incorrect element");
+            }
+        }
+    }, failures);
+
+    run_test("kolumna rejects an out-of-range index", false, [&] {
+        matrix created(2);
+        int values[] = {1, 2};
+        created.kolumna(2, values);
+    }, failures);
+
+    run_test("kolumna rejects a null data pointer", false, [&] {
+        matrix created(2);
+        created.kolumna(1, nullptr);
+    }, failures);
+
+    run_test("wiersz copies values into the selected row", true, [&] {
+        matrix created(3, distinct_data);
+        int values[] = {10, 20, 30};
+        matrix& returned = created.wiersz(1, values);
+        require(&returned == &created, "wiersz should return this matrix");
+        const int expected[] = {1, 2, 3, 10, 20, 30, 7, 8, 9};
+        for (int row = 0; row < 3; ++row) {
+            for (int column = 0; column < 3; ++column) {
+                require(created.pokaz(row, column) == expected[row * 3 + column],
+                        "wiersz changed an incorrect element");
+            }
+        }
+    }, failures);
+
+    run_test("wiersz rejects an out-of-range index", false, [&] {
+        matrix created(2);
+        int values[] = {1, 2};
+        created.wiersz(-1, values);
+    }, failures);
+
+    run_test("wiersz rejects a null data pointer", false, [&] {
+        matrix created(2);
+        created.wiersz(1, nullptr);
+    }, failures);
+
     run_test("wstaw writes and pokaz returns the selected element", true, [&] {
         matrix created(3, distinct_data);
         matrix& returned = created.wstaw(1, 2, 42);
