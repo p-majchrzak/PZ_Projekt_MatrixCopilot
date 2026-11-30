@@ -200,6 +200,66 @@ matrix& matrix::diagonalna_k(int k, int* t)
     return *this;
 }
 
+matrix& matrix::przekatna(int* t)
+{
+    return diagonalna(t);
+}
+
+matrix& matrix::pod_przekatna(int* t)
+{
+    if (size_ == 0) {
+        return *this;
+    }
+
+    const auto size = static_cast<std::size_t>(size_);
+    const std::size_t value_count = size * (size - 1) / 2;
+    if (value_count != 0 && t == nullptr) {
+        throw std::invalid_argument("Lower triangle data cannot be null");
+    }
+
+    std::fill_n(data_.get(), element_count(size_), 0);
+    std::size_t value_index = 0;
+    for (int row = 1; row < size_; ++row) {
+        for (int column = 0; column < row; ++column) {
+            data_[static_cast<std::size_t>(row) * size + column] = t[value_index++];
+        }
+    }
+    return *this;
+}
+
+matrix& matrix::nad_przekatna(int* t)
+{
+    if (size_ == 0) {
+        return *this;
+    }
+
+    const auto size = static_cast<std::size_t>(size_);
+    const std::size_t value_count = size * (size - 1) / 2;
+    if (value_count != 0 && t == nullptr) {
+        throw std::invalid_argument("Upper triangle data cannot be null");
+    }
+
+    std::fill_n(data_.get(), element_count(size_), 0);
+    std::size_t value_index = 0;
+    for (int row = 0; row < size_; ++row) {
+        for (int column = row + 1; column < size_; ++column) {
+            data_[static_cast<std::size_t>(row) * size + column] = t[value_index++];
+        }
+    }
+    return *this;
+}
+
+matrix& matrix::szachownica()
+{
+    for (int row = 0; row < size_; ++row) {
+        for (int column = 0; column < size_; ++column) {
+            data_[static_cast<std::size_t>(row) * size_ + column] =
+                (row + column) % 2;
+        }
+    }
+    return *this;
+}
+
 matrix& matrix::kolumna(int x, int* t)
 {
     if (x < 0 || x >= size_) {
