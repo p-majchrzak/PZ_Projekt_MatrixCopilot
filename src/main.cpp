@@ -157,28 +157,26 @@ int main()
         }
     }, failures);
 
-    run_test("diagonalna_k ignores an upper offset outside the matrix", true, [&] {
-        matrix created(3);
+    run_test("diagonalna_k clears the matrix for a positive out-of-range offset",
+             true, [&] {
+        matrix created(3, distinct_data);
         int values[] = {1};
-        created.diagonalna_k(3, values);
-        for (int row = 0; row < 3; ++row) {
-            for (int column = 0; column < 3; ++column) {
-                require(created.pokaz(row, column) == 0,
-                        "diagonalna_k outside range should clear the matrix");
-            }
-        }
+        const int zeros[] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+        matrix& returned = created.diagonalna_k(3, values);
+        require(&returned == &created, "diagonalna_k should return this matrix");
+        require_matrix(created, zeros, 3,
+                       "diagonalna_k did not clear the matrix for an invalid offset");
     }, failures);
 
-    run_test("diagonalna_k ignores a lower offset outside the matrix", true, [&] {
-        matrix created(3);
+    run_test("diagonalna_k clears the matrix for a negative out-of-range offset",
+             true, [&] {
+        matrix created(3, distinct_data);
         int values[] = {1};
-        created.diagonalna_k(-3, values);
-        for (int row = 0; row < 3; ++row) {
-            for (int column = 0; column < 3; ++column) {
-                require(created.pokaz(row, column) == 0,
-                        "diagonalna_k outside range should clear the matrix");
-            }
-        }
+        const int zeros[] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+        matrix& returned = created.diagonalna_k(-3, values);
+        require(&returned == &created, "diagonalna_k should return this matrix");
+        require_matrix(created, zeros, 3,
+                       "diagonalna_k did not clear the matrix for an invalid offset");
     }, failures);
 
     run_test("diagonalna_k rejects a null data pointer", false, [&] {
@@ -462,20 +460,21 @@ int main()
                        "diagonalna_k(-2) produced an incorrect matrix");
     }, failures);
 
-    run_test("diagonalna_k ignores a positive shift beyond the matrix range",
+    run_test("diagonalna_k accepts an out-of-range shift on an empty matrix",
              true, [&] {
-        matrix created(3, distinct_data);
-        created.diagonalna_k(3, diagonal_values);
-        require_matrix(created, empty_matrix, 3,
-                       "diagonalna_k(3) should leave the matrix zeroed");
+        matrix created;
+        matrix& returned = created.diagonalna_k(
+            std::numeric_limits<int>::max(), nullptr);
+        require(&returned == &created, "diagonalna_k should return this matrix");
     }, failures);
 
-    run_test("diagonalna_k ignores a negative shift beyond the matrix range",
+    run_test("diagonalna_k clears an out-of-range diagonal before reading its data",
              true, [&] {
         matrix created(3, distinct_data);
-        created.diagonalna_k(-3, diagonal_values);
+        matrix& returned = created.diagonalna_k(-3, nullptr);
+        require(&returned == &created, "diagonalna_k should return this matrix");
         require_matrix(created, empty_matrix, 3,
-                       "diagonalna_k(-3) should leave the matrix zeroed");
+                       "diagonalna_k did not clear the matrix for an invalid offset");
     }, failures);
 
     int edge_values[] = {10, 20, 30};
@@ -669,8 +668,9 @@ int main()
     run_test("postfix increment modifies every element in place", true, [&] {
         int values[] = {1, 2, 3, 4};
         matrix value(2, values);
-        matrix& returned = value++;
-        require(&returned == &value, "postfix increment should return this matrix");
+        matrix returned = value++;
+        const int previous[] = {1, 2, 3, 4};
+        require_matrix(returned, previous, 2, "postfix increment should return the previous matrix");
         const int expected[] = {2, 3, 4, 5};
         require_matrix(value, expected, 2, "postfix increment produced incorrect values");
     }, failures);
@@ -678,8 +678,9 @@ int main()
     run_test("postfix decrement modifies every element in place", true, [&] {
         int values[] = {1, 2, 3, 4};
         matrix value(2, values);
-        matrix& returned = value--;
-        require(&returned == &value, "postfix decrement should return this matrix");
+        matrix returned = value--;
+        const int previous[] = {1, 2, 3, 4};
+        require_matrix(returned, previous, 2, "postfix decrement should return the previous matrix");
         const int expected[] = {0, 1, 2, 3};
         require_matrix(value, expected, 2, "postfix decrement produced incorrect values");
     }, failures);
@@ -759,6 +760,177 @@ int main()
         int values[] = {std::numeric_limits<int>::max()};
         matrix value(1, values);
         (void)(value * value);
+    }, failures);
+
+    run_test("post-increment returns the old matrix and increments the object", true, [&] {
+        int values[] = {-1, 0, 4, 9};
+        const int old_expected[] = {-1, 0, 4, 9};
+        const int new_expected[] = {0, 1, 5, 10};
+        matrix value(2, values);
+        matrix previous = value++;
+        require_matrix(previous, old_expected, 2,
+                       "post-increment did not return the previous value");
+        require_matrix(value, new_expected, 2,
+                       "post-increment did not update the object");
+    }, failures);
+
+    run_test("post-decrement returns the old matrix and decrements the object", true, [&] {
+        int values[] = {-1, 0, 4, 9};
+        const int old_expected[] = {-1, 0, 4, 9};
+        const int new_expected[] = {-2, -1, 3, 8};
+        matrix value(2, values);
+        matrix previous = value--;
+        require_matrix(previous, old_expected, 2,
+                       "post-decrement did not return the previous value");
+        require_matrix(value, new_expected, 2,
+                       "post-decrement did not update the object");
+    }, failures);
+
+    run_test("operator+= handles positive, negative, and zero arguments", true, [&] {
+        int values[] = {1, 2, -3, 4};
+        const int expected[] = {1, 2, -3, 4};
+        matrix value(2, values);
+        matrix& returned = (value += 2);
+        require(&returned == &value, "operator+= should return this matrix");
+        const int after_positive[] = {3, 4, -1, 6};
+        require_matrix(value, after_positive, 2, "operator+= failed for a positive value");
+        value += -2;
+        require_matrix(value, expected, 2, "operator+= failed for a negative value");
+        value += 0;
+        require_matrix(value, expected, 2, "operator+= changed values for zero");
+    }, failures);
+
+    run_test("operator-= handles positive, negative, and zero arguments", true, [&] {
+        int values[] = {1, 2, -3, 4};
+        const int expected[] = {1, 2, -3, 4};
+        matrix value(2, values);
+        matrix& returned = (value -= 2);
+        require(&returned == &value, "operator-= should return this matrix");
+        const int after_positive[] = {-1, 0, -5, 2};
+        require_matrix(value, after_positive, 2, "operator-= failed for a positive value");
+        value -= -2;
+        require_matrix(value, expected, 2, "operator-= failed for a negative value");
+        value -= 0;
+        require_matrix(value, expected, 2, "operator-= changed values for zero");
+    }, failures);
+
+    run_test("operator*= handles positive, negative, and zero arguments", true, [&] {
+        int values[] = {1, -2, 3, 4};
+        const int after_positive[] = {2, -4, 6, 8};
+        const int after_negative[] = {-2, 4, -6, -8};
+        const int after_zero[] = {0, 0, 0, 0};
+        matrix value(2, values);
+        matrix& returned = (value *= 2);
+        require(&returned == &value, "operator*= should return this matrix");
+        require_matrix(value, after_positive, 2, "operator*= failed for a positive value");
+        value *= -1;
+        require_matrix(value, after_negative, 2, "operator*= failed for a negative value");
+        value *= 0;
+        require_matrix(value, after_zero, 2, "operator*= failed for zero");
+    }, failures);
+
+    run_test("comparison operators handle equal and single-element-different matrices",
+             true, [&] {
+        int equal_left_data[] = {1, 2, 3, 4};
+        int equal_right_data[] = {1, 2, 3, 4};
+        int different_data[] = {1, 2, 3, 5};
+        const matrix equal_left(2, equal_left_data);
+        const matrix equal_right(2, equal_right_data);
+        const matrix different(2, different_data);
+        require(equal_left == equal_right, "equal matrices compared as unequal");
+        require(!(equal_left == different),
+                "matrices differing in one element compared as equal");
+        require(!(equal_left > different) && !(equal_left < different),
+                "strict comparison passed when an element was equal");
+    }, failures);
+
+    run_test("comparison operators require every corresponding element to match",
+             true, [&] {
+        int smaller_data[] = {1, 2, 3, 4};
+        int larger_data[] = {5, 6, 7, 8};
+        int mixed_data[] = {0, 3, 2, 6};
+        const matrix smaller(2, smaller_data);
+        const matrix larger(2, larger_data);
+        const matrix mixed(2, mixed_data);
+        require(larger > smaller, "operator> failed when every element was greater");
+        require(smaller < larger, "operator< failed when every element was smaller");
+        require(!(mixed > smaller) && !(mixed < smaller),
+                "comparison passed for a mixed element-wise relationship");
+    }, failures);
+
+    run_test("comparison operators return false for different matrix sizes", true, [&] {
+        int two_by_two_data[] = {1, 2, 3, 4};
+        int three_by_three_data[] = {1, 2, 3, 4, 5, 6, 7, 8, 9};
+        const matrix two_by_two(2, two_by_two_data);
+        const matrix three_by_three(3, three_by_three_data);
+        require(!(two_by_two == three_by_three),
+                "operator== passed for different sizes");
+        require(!(two_by_two > three_by_three),
+                "operator> passed for different sizes");
+        require(!(two_by_two < three_by_three),
+                "operator< passed for different sizes");
+    }, failures);
+
+    run_test("compound operators do not partially modify a matrix on overflow",
+             true, [&] {
+        int addition_data[] = {1, std::numeric_limits<int>::max(), 3, 4};
+        const int addition_expected[] = {1, std::numeric_limits<int>::max(), 3, 4};
+        matrix addition(2, addition_data);
+        bool addition_overflow = false;
+        try {
+            addition += 1;
+        } catch (const std::overflow_error&) {
+            addition_overflow = true;
+        }
+        require(addition_overflow, "operator+= did not detect overflow");
+        require_matrix(addition, addition_expected, 2,
+                       "operator+= partially modified the matrix on overflow");
+
+        int subtraction_data[] = {0, std::numeric_limits<int>::min(), 3, 4};
+        const int subtraction_expected[] = {
+            0, std::numeric_limits<int>::min(), 3, 4
+        };
+        matrix subtraction(2, subtraction_data);
+        bool subtraction_overflow = false;
+        try {
+            subtraction -= 1;
+        } catch (const std::overflow_error&) {
+            subtraction_overflow = true;
+        }
+        require(subtraction_overflow, "operator-= did not detect overflow");
+        require_matrix(subtraction, subtraction_expected, 2,
+                       "operator-= partially modified the matrix on overflow");
+
+        int multiplication_data[] = {1, std::numeric_limits<int>::max(), 3, 4};
+        const int multiplication_expected[] = {
+            1, std::numeric_limits<int>::max(), 3, 4
+        };
+        matrix multiplication(2, multiplication_data);
+        bool multiplication_overflow = false;
+        try {
+            multiplication *= 2;
+        } catch (const std::overflow_error&) {
+            multiplication_overflow = true;
+        }
+        require(multiplication_overflow, "operator*= did not detect overflow");
+        require_matrix(multiplication, multiplication_expected, 2,
+                       "operator*= partially modified the matrix on overflow");
+    }, failures);
+
+    run_test("matrix operators handle a 30x30 matrix", true, [&] {
+        int values[30 * 30];
+        int expected_values[30 * 30];
+        for (int i = 0; i < 30 * 30; ++i) {
+            values[i] = i - 450;
+            expected_values[i] = (values[i] + 5) * 2;
+        }
+        const matrix original(30, values);
+        const matrix expected(30, expected_values);
+        matrix actual(30, values);
+        actual += 5;
+        require(actual > original, "operator> failed for a 30x30 matrix");
+        actual *= 2;
+        require(actual == expected, "compound operators gave incorrect 30x30 values");
     }, failures);
 
     // Tests for przekatna, pod_przekatna, nad_przekatna, and szachownica.

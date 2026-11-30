@@ -183,18 +183,17 @@ public:
 
     /** @brief Subtracts value from every element. @param value Subtracted value. @return Result matrix. */
     matrix operator-(int value) const;
-
     /** @brief Increments every element by one and returns this matrix. @return Reference to this matrix. */
     matrix& operator++();
 
-    /** @brief Post-increment increments every element by one. @param ignored Postfix marker. @return Reference to this matrix. */
-    matrix& operator++(int ignored);
+    /** @brief Post-increment increments every element by one. @param ignored Postfix marker. @return Matrix copy before increment. */
+    matrix operator++(int ignored);
 
     /** @brief Decrements every element by one and returns this matrix. @return Reference to this matrix. */
     matrix& operator--();
 
-    /** @brief Post-decrement decrements every element by one. @param ignored Postfix marker. @return Reference to this matrix. */
-    matrix& operator--(int ignored);
+    /** @brief Post-decrement decrements every element by one. @param ignored Postfix marker. @return Matrix copy before decrement. */
+    matrix operator--(int ignored);
 
     /** @brief Adds value to every element in place. @param value Added value. @return Reference to this matrix. */
     matrix& operator+=(int value);

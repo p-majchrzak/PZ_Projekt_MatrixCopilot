@@ -209,9 +209,6 @@ matrix& matrix::diagonalna(int* t)
 matrix& matrix::diagonalna_k(int k, int* t)
 {
     if (size_ == 0) {
-        if (k != 0) {
-            return *this;
-        }
         return *this;
     }
 
@@ -434,10 +431,11 @@ matrix& matrix::operator++()
 }
 
 /** @brief Postfix increment; adds one to every element. */
-matrix& matrix::operator++(int)
+matrix matrix::operator++(int)
 {
-    (void)(*this += 1);
-    return *this;
+    matrix previous(*this);
+    *this += 1;
+    return previous;
 }
 
 /** @brief Prefix decrement; subtracts one from every element. */
@@ -447,10 +445,11 @@ matrix& matrix::operator--()
 }
 
 /** @brief Postfix decrement; subtracts one from every element. */
-matrix& matrix::operator--(int)
+matrix matrix::operator--(int)
 {
-    (void)(*this -= 1);
-    return *this;
+    matrix previous(*this);
+    *this -= 1;
+    return previous;
 }
 
 /** @brief Adds an integer to every element in place. */
