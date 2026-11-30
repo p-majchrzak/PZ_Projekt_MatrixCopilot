@@ -40,4 +40,34 @@ matrix::matrix(int n, int* t)
     }
 }
 
+matrix::matrix(matrix& m)
+    : size_(m.size_), data_(std::make_unique<int[]>(element_count(m.size_)))
+{
+    const std::size_t count = element_count(m.size_);
+    if (count != 0) {
+        std::copy_n(m.data_.get(), count, data_.get());
+    }
+}
+
 matrix::~matrix() = default;
+
+void matrix::alokuj(int n)
+{
+    if (n <= 0) {
+        throw std::invalid_argument("Matrix size must be positive");
+    }
+
+    if (n <= size_) {
+        return;
+    }
+
+    auto new_data = std::make_unique<int[]>(element_count(n));
+    for (int row = 0; row < size_; ++row) {
+        std::copy_n(data_.get() + static_cast<std::size_t>(row) * size_,
+                    size_,
+                    new_data.get() + static_cast<std::size_t>(row) * n);
+    }
+
+    data_.swap(new_data);
+    size_ = n;
+}
