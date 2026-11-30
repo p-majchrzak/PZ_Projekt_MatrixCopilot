@@ -6,6 +6,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <utility>
+#include <vector>
 
 namespace {
 
@@ -156,16 +157,28 @@ int main()
         }
     }, failures);
 
-    run_test("diagonalna_k rejects offsets outside the matrix", false, [&] {
+    run_test("diagonalna_k ignores an upper offset outside the matrix", true, [&] {
         matrix created(3);
         int values[] = {1};
         created.diagonalna_k(3, values);
+        for (int row = 0; row < 3; ++row) {
+            for (int column = 0; column < 3; ++column) {
+                require(created.pokaz(row, column) == 0,
+                        "diagonalna_k outside range should clear the matrix");
+            }
+        }
     }, failures);
 
-    run_test("diagonalna_k rejects offsets below the matrix", false, [&] {
+    run_test("diagonalna_k ignores a lower offset outside the matrix", true, [&] {
         matrix created(3);
         int values[] = {1};
         created.diagonalna_k(-3, values);
+        for (int row = 0; row < 3; ++row) {
+            for (int column = 0; column < 3; ++column) {
+                require(created.pokaz(row, column) == 0,
+                        "diagonalna_k outside range should clear the matrix");
+            }
+        }
     }, failures);
 
     run_test("diagonalna_k rejects a null data pointer", false, [&] {
@@ -629,6 +642,105 @@ int main()
         output << value;
         require(output.str() == "  1 -22\n300   4",
                 "matrix output was not aligned as expected");
+    }, failures);
+
+    run_test("alokuj returns this and allocates a default matrix", true, [&] {
+        matrix value;
+        matrix& returned = value.alokuj(30);
+        require(&returned == &value, "alokuj should return this matrix");
+        value.wstaw(29, 29, 42);
+        require(value.pokaz(29, 29) == 42, "alokuj did not create a 30x30 matrix");
+    }, failures);
+
+    run_test("a 30x30 matrix supports core operations", true, [&] {
+        std::vector<int> data(static_cast<std::size_t>(30) * 30);
+        for (std::size_t i = 0; i < data.size(); ++i) {
+            data[i] = static_cast<int>(i % 10);
+        }
+        matrix value(30, data.data());
+        value.wstaw(29, 29, 7);
+        matrix copy(value);
+        require(copy.pokaz(29, 29) == 7, "30x30 copy lost data");
+        matrix sum = value + value;
+        require(sum.pokaz(29, 29) == 14, "30x30 matrix addition failed");
+        require(value.pokaz(29, 29) == 7, "30x30 matrix addition modified input");
+    }, failures);
+
+    run_test("postfix increment modifies every element in place", true, [&] {
+        int values[] = {1, 2, 3, 4};
+        matrix value(2, values);
+        matrix& returned = value++;
+        require(&returned == &value, "postfix increment should return this matrix");
+        const int expected[] = {2, 3, 4, 5};
+        require_matrix(value, expected, 2, "postfix increment produced incorrect values");
+    }, failures);
+
+    run_test("postfix decrement modifies every element in place", true, [&] {
+        int values[] = {1, 2, 3, 4};
+        matrix value(2, values);
+        matrix& returned = value--;
+        require(&returned == &value, "postfix decrement should return this matrix");
+        const int expected[] = {0, 1, 2, 3};
+        require_matrix(value, expected, 2, "postfix decrement produced incorrect values");
+    }, failures);
+
+    run_test("compound scalar operators modify every element", true, [&] {
+        int values[] = {2, 4, 6, 8};
+        matrix value(2, values);
+        value += 3;
+        value -= 1;
+        value *= 2;
+        const int expected[] = {8, 12, 16, 20};
+        require_matrix(value, expected, 2, "compound scalar operators produced incorrect values");
+    }, failures);
+
+    run_test("compound scalar operators detect overflow", false, [&] {
+        int values[] = {std::numeric_limits<int>::max()};
+        matrix value(1, values);
+        value += 1;
+    }, failures);
+
+    run_test("equality comparison compares size and elements", true, [&] {
+        int left_data[] = {1, 2, 3, 4};
+        int equal_data[] = {1, 2, 3, 4};
+        int different_data[] = {1, 2, 3, 5};
+        matrix left(2, left_data);
+        matrix equal(2, equal_data);
+        matrix different(2, different_data);
+        require(left == equal, "equal matrices should compare equal");
+        require(!(left == different), "different matrices should not compare equal");
+    }, failures);
+
+    run_test("greater comparison requires every element to be greater", true, [&] {
+        int left_data[] = {5, 6, 7, 8};
+        int right_data[] = {1, 2, 3, 4};
+        int mixed_data[] = {9, 2, 3, 4};
+        matrix left(2, left_data);
+        matrix right(2, right_data);
+        matrix mixed(2, mixed_data);
+        require(left > right, "all-greater matrices should compare greater");
+        require(!(left > mixed), "one missing strict comparison should make result false");
+    }, failures);
+
+    run_test("less comparison requires every element to be less", true, [&] {
+        int left_data[] = {1, 2, 3, 4};
+        int right_data[] = {5, 6, 7, 8};
+        int mixed_data[] = {0, 6, 7, 8};
+        matrix left(2, left_data);
+        matrix right(2, right_data);
+        matrix mixed(2, mixed_data);
+        require(left < right, "all-less matrices should compare less");
+        require(!(left < mixed), "one missing strict comparison should make result false");
+    }, failures);
+
+    run_test("comparisons return false for matrices of different sizes", true, [&] {
+        int left_data[] = {1};
+        int right_data[] = {1, 2, 3, 4};
+        matrix left(1, left_data);
+        matrix right(2, right_data);
+        require(!(left == right), "different sizes should not compare equal");
+        require(!(left > right), "different sizes should not compare greater");
+        require(!(left < right), "different sizes should not compare less");
     }, failures);
 
     run_test("matrix addition detects integer overflow", false, [&] {
