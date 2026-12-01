@@ -145,6 +145,27 @@ int main()
         matrix copied(original);
     }, failures);
 
+    run_test("copy assignment replaces storage with an independent matrix copy",
+             true, [&] {
+        matrix original(2, larger_data);
+        matrix assigned(1, initial_data);
+        matrix& returned = (assigned = original);
+        require(&returned == &assigned,
+                "copy assignment should return this matrix");
+        require(assigned == original,
+                "copy assignment did not copy matrix size and elements");
+        assigned.wstaw(0, 0, 99);
+        require(original.pokaz(0, 0) == 1,
+                "copy assignment produced aliased storage");
+        assigned = assigned;
+        require(assigned.pokaz(0, 0) == 99,
+                "self-assignment changed matrix contents");
+        matrix empty;
+        assigned = empty;
+        require(assigned == empty,
+                "copy assignment did not handle an empty matrix");
+    }, failures);
+
     run_test("alokuj reallocates a 1x1 matrix to 3x3", true, [&] {
         matrix created(1, initial_data);
         created.alokuj(3);
@@ -602,10 +623,29 @@ int main()
         require_matrix(result, expected, 3, "3x3 matrix addition returned incorrect values");
     }, failures);
 
+    run_test("matrix subtraction returns the element-wise difference", true, [&] {
+        int left_data[] = {8, 7, 6, 5};
+        int right_data[] = {1, 2, 3, 4};
+        const int expected[] = {7, 5, 3, 1};
+        matrix left(2, left_data);
+        matrix right(2, right_data);
+        matrix result = left - right;
+        require_matrix(result, expected, 2,
+                       "matrix subtraction returned incorrect values");
+        require(left.pokaz(0, 0) == 8 && right.pokaz(1, 1) == 4,
+                "matrix subtraction modified an input");
+    }, failures);
+
     run_test("matrix addition rejects different sizes", false, [&] {
         matrix left(2, larger_data);
         matrix right(3, distinct_data);
         (void)(left + right);
+    }, failures);
+
+    run_test("matrix subtraction rejects different sizes", false, [&] {
+        matrix left(2, larger_data);
+        matrix right(3, distinct_data);
+        (void)(left - right);
     }, failures);
 
     run_test("matrix multiplication rejects different sizes", false, [&] {
@@ -804,6 +844,14 @@ int main()
         int values[] = {std::numeric_limits<int>::max()};
         matrix value(1, values);
         (void)(value + 1);
+    }, failures);
+
+    run_test("matrix subtraction detects integer overflow", false, [&] {
+        int left_values[] = {std::numeric_limits<int>::min()};
+        int right_values[] = {1};
+        matrix left(1, left_values);
+        matrix right(1, right_values);
+        (void)(left - right);
     }, failures);
 
     run_test("matrix multiplication detects integer overflow", false, [&] {

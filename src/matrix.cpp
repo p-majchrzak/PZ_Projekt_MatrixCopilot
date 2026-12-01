@@ -1,16 +1,14 @@
 #include "matrix.h"
 
-#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <iomanip>
 #include <limits>
-#include <numeric>
 #include <ostream>
 #include <random>
 #include <stdexcept>
 #include <string>
-#include <vector>
+#include <utility>
 
 namespace {
 
@@ -83,7 +81,9 @@ matrix::matrix(int n, int* t)
     }
 
     if (count != 0) {
-        std::copy_n(t, count, data_.get());
+        for (std::size_t i = 0; i < count; ++i) {
+            data_[i] = t[i];
+        }
     }
 }
 
@@ -93,8 +93,31 @@ matrix::matrix(const matrix& m)
 {
     const std::size_t count = element_count(m.size_);
     if (count != 0) {
-        std::copy_n(m.data_.get(), count, data_.get());
+        for (std::size_t i = 0; i < count; ++i) {
+            data_[i] = m.data_[i];
+        }
     }
+}
+
+/** @brief Assigns an independent copy of another matrix. */
+matrix& matrix::operator=(const matrix& m)
+{
+    if (this == &m) {
+        return *this;
+    }
+
+    const std::size_t count = element_count(m.size_);
+    std::unique_ptr<int[]> new_data;
+    if (count != 0) {
+        new_data = std::make_unique<int[]>(count);
+        for (std::size_t i = 0; i < count; ++i) {
+            new_data[i] = m.data_[i];
+        }
+    }
+
+    data_.swap(new_data);
+    size_ = m.size_;
+    return *this;
 }
 
 /** @brief Releases matrix-owned storage. */
@@ -116,9 +139,10 @@ matrix& matrix::alokuj(int n)
 
     auto new_data = std::make_unique<int[]>(element_count(n));
     for (int row = 0; row < size_; ++row) {
-        std::copy_n(data_.get() + static_cast<std::size_t>(row) * size_,
-                    size_,
-                    new_data.get() + static_cast<std::size_t>(row) * n);
+        for (int column = 0; column < size_; ++column) {
+            new_data[static_cast<std::size_t>(row) * n + column]
+                = data_[static_cast<std::size_t>(row) * size_ + column];
+        }
     }
 
     data_.swap(new_data);
@@ -178,13 +202,17 @@ matrix& matrix::losuj(int x)
         return *this;
     }
 
-    std::vector<std::size_t> positions(count);
-    std::iota(positions.begin(), positions.end(), 0);
-    std::shuffle(positions.begin(), positions.end(), random_engine());
+    auto positions = std::make_unique<std::size_t[]>(count);
+    for (std::size_t i = 0; i < count; ++i) {
+        positions[i] = i;
+    }
 
     std::uniform_int_distribution<int> digit(0, 9);
-    for (int i = 0; i < x; ++i) {
-        data_[positions[static_cast<std::size_t>(i)]] = digit(random_engine());
+    for (std::size_t i = 0; i < static_cast<std::size_t>(x); ++i) {
+        std::uniform_int_distribution<std::size_t> choose(i, count - 1);
+        const std::size_t selected = choose(random_engine());
+        std::swap(positions[i], positions[selected]);
+        data_[positions[i]] = digit(random_engine());
     }
     return *this;
 }
@@ -199,7 +227,9 @@ matrix& matrix::diagonalna(int* t)
     }
 
     const auto count = element_count(size_);
-    std::fill_n(data_.get(), count, 0);
+    for (std::size_t i = 0; i < count; ++i) {
+        data_[i] = 0;
+    }
     for (int i = 0; i < size_; ++i) {
         data_[static_cast<std::size_t>(i) * size_ + i] = t[i];
     }
@@ -213,7 +243,10 @@ matrix& matrix::diagonalna_k(int k, int* t)
     }
 
     if (k < -(size_ - 1) || k > size_ - 1) {
-        std::fill_n(data_.get(), element_count(size_), 0);
+        const std::size_t count = element_count(size_);
+        for (std::size_t i = 0; i < count; ++i) {
+            data_[i] = 0;
+        }
         return *this;
     }
 
@@ -223,7 +256,10 @@ matrix& matrix::diagonalna_k(int k, int* t)
         throw std::invalid_argument("Diagonal data cannot be null");
     }
 
-    std::fill_n(data_.get(), element_count(size_), 0);
+    const std::size_t count = element_count(size_);
+    for (std::size_t i = 0; i < count; ++i) {
+        data_[i] = 0;
+    }
     for (int i = 0; i < diagonal_size; ++i) {
         const int row = k < 0 ? i + distance : i;
         const int column = k > 0 ? i + distance : i;
@@ -249,7 +285,10 @@ matrix& matrix::pod_przekatna(int* t)
         throw std::invalid_argument("Lower triangle data cannot be null");
     }
 
-    std::fill_n(data_.get(), element_count(size_), 0);
+    const std::size_t count = element_count(size_);
+    for (std::size_t i = 0; i < count; ++i) {
+        data_[i] = 0;
+    }
     std::size_t value_index = 0;
     for (int row = 1; row < size_; ++row) {
         for (int column = 0; column < row; ++column) {
@@ -271,7 +310,10 @@ matrix& matrix::nad_przekatna(int* t)
         throw std::invalid_argument("Upper triangle data cannot be null");
     }
 
-    std::fill_n(data_.get(), element_count(size_), 0);
+    const std::size_t count = element_count(size_);
+    for (std::size_t i = 0; i < count; ++i) {
+        data_[i] = 0;
+    }
     std::size_t value_index = 0;
     for (int row = 0; row < size_; ++row) {
         for (int column = row + 1; column < size_; ++column) {
@@ -305,7 +347,10 @@ matrix& matrix::wiersz(int y, int* t)
         throw std::invalid_argument("Row data cannot be null");
     }
 
-    std::copy_n(t, size_, data_.get() + static_cast<std::size_t>(y) * size_);
+    const std::size_t row_start = static_cast<std::size_t>(y) * size_;
+    for (int column = 0; column < size_; ++column) {
+        data_[row_start + column] = t[column];
+    }
     return *this;
 }
 
@@ -363,6 +408,21 @@ matrix matrix::operator+(const matrix& m) const
     const std::size_t count = element_count(size_);
     for (std::size_t i = 0; i < count; ++i) {
         result.data_[i] = checked_sum(data_[i], m.data_[i]);
+    }
+    return result;
+}
+
+matrix matrix::operator-(const matrix& m) const
+{
+    if (size_ != m.size_) {
+        throw std::invalid_argument("Matrix sizes must match for subtraction");
+    }
+
+    matrix result(size_);
+    const std::size_t count = element_count(size_);
+    for (std::size_t i = 0; i < count; ++i) {
+        result.data_[i] = checked_int(
+            static_cast<long long>(data_[i]) - m.data_[i]);
     }
     return result;
 }
@@ -587,7 +647,10 @@ std::ostream& operator<<(std::ostream& output, const matrix& m)
     const std::size_t count = element_count(m.size_);
     std::size_t width = 1;
     for (std::size_t i = 0; i < count; ++i) {
-        width = std::max(width, std::to_string(m.data_[i]).size());
+        const std::size_t value_width = std::to_string(m.data_[i]).size();
+        if (value_width > width) {
+            width = value_width;
+        }
     }
 
     for (int row = 0; row < m.size_; ++row) {
