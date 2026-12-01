@@ -38,6 +38,13 @@ public:
      */
     matrix(const matrix& m);
 
+    /**
+     * @brief Replaces this matrix with an independent copy of another matrix.
+     * @param m Matrix to copy.
+     * @return Reference to this matrix.
+     */
+    matrix& operator=(const matrix& m);
+
     /** @brief Releases owned matrix storage. */
     ~matrix();
 
@@ -165,6 +172,15 @@ public:
      * @throws std::overflow_error If an element-wise result exceeds int limits.
      */
     matrix operator+(const matrix& m) const;
+
+    /**
+     * @brief Subtracts two matrices element by element.
+     * @param m Matrix to subtract.
+     * @return Matrix difference.
+     * @throws std::invalid_argument If matrix sizes differ.
+     * @throws std::overflow_error If an element-wise result exceeds int limits.
+     */
+    matrix operator-(const matrix& m) const;
 
     /**
      * @brief Performs classical matrix multiplication.
