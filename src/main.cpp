@@ -46,6 +46,17 @@ int main()
     matrix copied(original);
     show_matrix("A deep copy made with the copy constructor:", copied);
 
+    matrix assigned;
+    assigned = original;
+    show_matrix("A deep copy made with copy assignment:", assigned);
+
+    {
+        matrix scoped(1);
+        scoped.wstaw(0, 0, 42);
+        show_matrix("A matrix whose lifetime is limited to this block:", scoped);
+    }
+    std::cout << "Leaving the block destroys the matrix and releases its storage.\n\n";
+
     std::cout << "The value at row 0, column 1 is "
               << original.pokaz(0, 1) << ".\n\n";
     original.wstaw(0, 1, 20);
@@ -95,6 +106,19 @@ int main()
     random_values.losuj(3);
     show_matrix("losuj(3) replaces three randomly selected elements:", random_values);
 
+    std::cout << "Working with a larger matrix\n"
+              << "----------------------------\n";
+    matrix large_matrix(30);
+    large_matrix.losuj();
+    const int top_right_before = large_matrix.pokaz(0, 29);
+    const int bottom_left_before = large_matrix.pokaz(29, 0);
+    large_matrix.dowroc();
+    std::cout << "Transposed a randomly populated 30x30 matrix. Before: "
+              << "top-right=" << top_right_before << ", bottom-left="
+              << bottom_left_before << ". After: top-right="
+              << large_matrix.pokaz(0, 29) << ", bottom-left="
+              << large_matrix.pokaz(29, 0) << ".\n\n";
+
     matrix transposed(original);
     transposed.dowroc();
     show_matrix("dowroc() transposes the edited matrix:", transposed);
@@ -108,6 +132,7 @@ int main()
     show_matrix("Left operand:", left);
     show_matrix("Right operand:", right);
     show_matrix("left + right (element-wise addition):", left + right);
+    show_matrix("left - right (element-wise subtraction):", left - right);
     show_matrix("left * right (matrix multiplication):", left * right);
     show_matrix("left + 10 (matrix plus scalar):", left + 10);
     show_matrix("left * 3 (matrix times scalar):", left * 3);
