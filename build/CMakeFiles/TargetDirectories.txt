@@ -1,5 +1,0 @@
-/Users/piotrmajchrzak/Desktop/PZ_Projekt_MatrixCopilot/build/CMakeFiles/matrix.dir
-/Users/piotrmajchrzak/Desktop/PZ_Projekt_MatrixCopilot/build/CMakeFiles/matrix_demo.dir
-/Users/piotrmajchrzak/Desktop/PZ_Projekt_MatrixCopilot/build/CMakeFiles/test.dir
-/Users/piotrmajchrzak/Desktop/PZ_Projekt_MatrixCopilot/build/CMakeFiles/edit_cache.dir
-/Users/piotrmajchrzak/Desktop/PZ_Projekt_MatrixCopilot/build/CMakeFiles/rebuild_cache.dir
