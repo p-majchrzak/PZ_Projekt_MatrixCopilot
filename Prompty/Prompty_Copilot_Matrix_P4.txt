@@ -1,0 +1,28 @@
+prompt 1: Utwórz strukturę katalogów projektu w C++ (`include/`, `src/`) oraz napisz plik nagłówkowy `include/matrix.h` z deklaracją klasy `matrix` reprezentującej macierz kwadratową n na n. Do zarządzania pamięcią dynamiczną wykorzystaj inteligentny wskaźnik `std::unique_ptr`, bez używania zewnętrznych bibliotek matematycznych. Zadeklaruj wymagane pola prywatne (rozmiar macierzy, pojemność zaalokowanej pamięci oraz wskaźnik na dane) oraz pełny zestaw metod i operatorów.
+
+prompt 2: Zaimplementuj w pliku `src/matrix.cpp` konstruktor domyślny `matrix(void)` (bez alokacji pamięci), konstruktor przeciążeniowy `matrix(int n)` alokujący pamięć dla macierzy n na n, konstruktor `matrix(int n, int* t)` kopiujący dane z jednowymiarowej tablicy wejściowej, konstruktor kopiujący `matrix(matrix& m)` wykonujący głęboką kopię danych oraz destruktor `~matrix(void)`.
+
+prompt 3: Napisz implementację metody `matrix& alokuj(int n)` w pliku `src/matrix.cpp`. Metoda ma sprawdzać, czy obiekt posiada już zaalokowaną pamięć: jeśli nie – alokuje bufor n na n za pomocą `std::unique_ptr`; jeśli pamięć jest zaalokowana, ale jej rozmiar jest mniejszy od n – zwalnia dotychczasowy obszar i alokuje nowy; jeśli zaalokowanej pamięci jest więcej niż wymaga rozmiar n – pozostawia aktualną alokację bez zmian.
+
+prompt 4: Zaimplementuj podstawowe metody dostępowe i modyfikujące w `src/matrix.cpp`: `matrix& wstaw(int x, int y, int wartosc)` wpisującą wartość do komórki o współrzędnych (x, y) wraz z walidacją poprawności indeksów, `int pokaz(int x, int y)` zwracającą wartość z danej pozycji oraz `matrix& dowroc(void)` realizującą transpozycję macierzy (zamianę wierszy z kolumnami).
+
+prompt 5: Dopisz do klasy `matrix` dwie przeciążone metody wypełniania macierzy liczbami pseudolosowymi z zakresu od 0 do 9: `matrix& losuj(void)`, która wypełnia wszystkie elementy macierzy, oraz `matrix& losuj(int x)`, która losuje x cyfr i umieszcza je na losowo wybranych współrzędnych macierzy (dbając o poprawne zainicjowanie generatora liczb losowych).
+
+prompt 6: Zaimplementuj w pliku `src/matrix.cpp` metody operujące na przekątnych, wierszach i kolumnach: `diagonalna(int* t)` wpisującą dane z tablicy na główną przekątną i zerującą pozostałe pola, `diagonalna_k(int k, int* t)` przesuwającą przekątną o wartość parametru k (k=0 środek, k>0 w górę, k<0 w dół), `kolumna(int x, int* t)` przepisującą tablicę do kolumny x oraz `wiersz(int y, int* t)` przepisującą tablicę do wiersza y.
+
+prompt 7: Napisz implementację metod generujących wzorce binarne w macierzy: `przekatna(void)` (wstawiającą 1 na głównej przekątnej, 0 poza nią), `pod_przekatna(void)` (1 pod przekątną, 0 na i nad nią), `nad_przekatna(void)` (1 nad przekątną, 0 na i pod nią) oraz `szachownica(void)` (wypełniającą macierz naprzemiennym wzorem 0 i 1, zaczynając od 0 w lewym górnym rogu).
+
+prompt 8: Zaimplementuj przeciążenia dwuargumentowych operatorów arytmetycznych dla macierzy i liczb całkowitych: `operator+(matrix& m)` (dodawanie macierzy), `operator*(matrix& m)` (mnożenie macierzy wraz z rzuceniem wyjątku lub komunikatem błędu przy niezgodnych wymiarach macierzy), `operator+(int a)`, `operator*(int a)`, `operator-(int a)` oraz zaprzyjaźnione funkcje globalne `operator+(int a, matrix& m)`, `operator*(int a, matrix& m)` i `operator-(int a, matrix& m)`.
+
+prompt 9: Zaimplementuj metody przekatna(), pod_przekatna(), nad_przekatna() i
+szachownica(). przekatna ma ustawiać 1 na głównej przekątnej i 0 poza nią.
+pod_przekatna ma ustawiać 1 wyłącznie pod główną przekątną, a 0 na niej
+i nad nią. nad_przekatna ma ustawiać 1 wyłącznie nad główną przekątną,
+a 0 na niej i pod nią. szachownica ma tworzyć naprzemienne wartości 0 i 1
+zgodnie z przykładem 4x4 w zadanie4.pdf. Nie zmieniaj pozostałych metod.
+
+prompt 10: Zaimplementuj zaprzyjaźniony operator strumieniowy `friend ostream& operator<<(ostream& o, matrix& m)` formatujący wypisywanie macierzy w konsoli w przejrzystej postaci wierszy i kolumn, a także operatory relacyjne: `bool operator==(const matrix& m)` (równość wszystkich odpowiadających sobie elementów), `bool operator>(const matrix& m)` (każdy element pierwszej macierzy ostro większy od odpowiadającego elementu drugiej) oraz `bool operator<(const matrix& m)` (analogiczny warunek mniejszości).
+
+prompt 11: Napisz kompletny program testowy w pliku `src/main.cpp`, który wczytuje zestawy danych wejściowych z zewnętrznego pliku tekstowego (eliminując konieczność ręcznego wpisywania wartości z klawiatury), inicjalizuje macierze o wymiarach co najmniej n=30 i systematycznie wywołuje wszystkie zaimplementowane metody oraz operatory klasy `matrix`, weryfikując także działanie zabezpieczenia przed mnożeniem macierzy o niezgodnych rozmiarach.
+
+prompt 12: Uzupełnij pliki nagłówkowe i źródłowe (`include/matrix.h`, `src/matrix.cpp`, `src/main.cpp`) o kompletne komentarze dokumentacyjne w standardzie Doxygen (`/** @brief ... @param ... @return ... */`) dla klasy, wszystkich metod, operatorów i funkcji pomocniczych, oraz wygeneruj plik konfiguracyjny `Doxyfile` gotowy do wygenerowania dokumentacji technicznej projektu.
