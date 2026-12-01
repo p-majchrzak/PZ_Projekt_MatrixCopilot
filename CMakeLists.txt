@@ -11,4 +11,7 @@ target_compile_features(matrix PUBLIC cxx_std_17)
 add_executable(matrix_demo src/main.cpp)
 target_link_libraries(matrix_demo PRIVATE matrix)
 
-add_test(NAME matrix_demo COMMAND matrix_demo)
+add_executable(matrix_tests tests/matrix_tests.cpp)
+target_link_libraries(matrix_tests PRIVATE matrix)
+
+add_test(NAME matrix_tests COMMAND matrix_tests)
